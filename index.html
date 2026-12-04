@@ -831,6 +831,73 @@ function makeBigZombie(x, z){
 const bossPos = pathPoint(TUNNEL_LEN - 12, 0);
 const bossZombie = makeBigZombie(bossPos.x, bossPos.z);
 let killed = 0;
+// ===== FRIENDLY AGENTS (2 — left and right of the player at start) =====
+const agents = [];
+function makeAgent(x, z, headType){
+  const g = new THREE.Group();
+  const inner = new THREE.Group(); // model faces local -z (tunnel forward)
+  g.add(inner);
+  const skin = new THREE.MeshStandardMaterial({ color:0x2f2f31, roughness:0.95 }); // dark gray head
+  const cloth = new THREE.MeshStandardMaterial({ color:0x1e2126, roughness:1 });
+  const vestMat = new THREE.MeshStandardMaterial({ color:0x2e343b, roughness:0.9, metalness:0.15 });
+  const darkMat = new THREE.MeshStandardMaterial({ color:0x16181c, roughness:0.9 });
+  // torso + body armor vest (front on -z)
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.85, 0.36), cloth);
+  torso.position.y = 1.28; torso.castShadow = true; inner.add(torso);
+  const vest = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.6, 0.14), vestMat);
+  vest.position.set(0, 1.32, -0.24); inner.add(vest);
+  const vestStrap = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.1, 0.1), darkMat);
+  vestStrap.position.set(0, 1.66, -0.24); inner.add(vestStrap);
+  // head (variants: balaclava / cap / helmet)
+  const headY = 1.28 + 0.425 + 0.4*0.52 + 0.04;
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), skin);
+  head.position.y = headY; head.castShadow = true; inner.add(head);
+  if(headType === 'cap'){
+    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.2, 10), vestMat);
+    capTop.position.set(0, headY + 0.24, 0); inner.add(capTop);
+    const brim = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.24), vestMat);
+    brim.position.set(0, headY + 0.16, -0.26); inner.add(brim);
+  } else if(headType === 'helmet'){
+    const helmetMatDark = new THREE.MeshStandardMaterial({ color:0x33373d, roughness:0.85, metalness:0.3 });
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 8, 0, Math.PI*2, 0, Math.PI/2), helmetMatDark);
+    dome.position.set(0, headY + 0.12, 0); inner.add(dome);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.32, 0.06, 10), helmetMatDark);
+    brim.position.set(0, headY + 0.12, 0); inner.add(brim);
+    // glowing green eyes (no black slit)
+    const eyeMatA = new THREE.MeshBasicMaterial({ color:0x9dff3a });
+    const aEyeL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, 0.02), eyeMatA);
+    aEyeL.position.set(-0.09, headY + 0.02, -0.21); inner.add(aEyeL);
+    const aEyeR = aEyeL.clone(); aEyeR.position.x = 0.09; inner.add(aEyeR);
+  } else { // balaclava — hood (dark cloth), dark gray head, black slit, glowing green eyes
+    const hoodMat = new THREE.MeshStandardMaterial({ color:0x23262b, roughness:0.95 });
+    const hoodTop = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 0.44), hoodMat);
+    hoodTop.position.set(0, headY + 0.22, 0); inner.add(hoodTop);
+    const hoodBack = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.32, 0.1), hoodMat);
+    hoodBack.position.set(0, headY + 0.04, 0.22); inner.add(hoodBack);
+    const slit = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.05), new THREE.MeshBasicMaterial({ color:0x000000 }));
+    slit.position.set(0, headY + 0.05, -0.21); inner.add(slit);
+    const eyeMatA = new THREE.MeshBasicMaterial({ color:0x9dff3a });
+    const aEyeL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, 0.02), eyeMatA);
+    aEyeL.position.set(-0.09, headY + 0.05, -0.235); inner.add(aEyeL);
+    const aEyeR = aEyeL.clone(); aEyeR.position.x = 0.09; inner.add(aEyeR);
+  }
+  // arms + legs (dark, arms reaching forward)
+  const limbG = new THREE.BoxGeometry(0.2, 0.85, 0.2);
+  const armL = new THREE.Mesh(limbG, cloth); armL.position.set(-0.46, 1.32, -0.1); armL.rotation.x = -0.6; inner.add(armL);
+  const armR = armL.clone(); armR.position.x = 0.46; inner.add(armR);
+  const legG = new THREE.BoxGeometry(0.22, 0.85, 0.22);
+  const legL = new THREE.Mesh(legG, darkMat); legL.position.set(-0.18, 0.42, 0); inner.add(legL);
+  const legR = legL.clone(); legR.position.x = 0.18; inner.add(legR);
+  g.position.set(x, 0, z);
+  g.rotation.y = 0; // face tunnel forward (toward the exit, -z)
+  g.userData = { agent: true, hp: 200, maxHp: 200, dmg: 0.5, headType, dead: false, colorSet: 'dark', phase: Math.random()*Math.PI*2 };
+  scene.add(g);
+  agents.push(g);
+  return g;
+}
+// left agent — helmet (2.5 m ahead), right agent — balaclava (5 m ahead)
+makeAgent(-2.2, -0.5, 'helmet');
+makeAgent(2.2, -3, 'balaclava');
 // ===== WEAPONS =====
 const weapons = [
   { name:'DESERT EAGLE .357', key:'1', cls:'pistol', mag:9, dmg:2.5*1.75, rof:430, spread:0.008, reload:2.0, kick:0.12, kind:'de', auto:false, tracer:0.8, tracerSize:0.02, pitch:900, slow:0, falls:[[4,1.0],[35,0.75]] },
