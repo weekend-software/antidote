@@ -779,7 +779,7 @@ const pickupMeshes = pickups.map(pk=>{
 });
 // ===== ZOMBIES ====
 const zombies = [];
-const zombieCount = DEV ? 54 : 276; // 3x the original number
+const zombieCount = DEV ? 36 : 184; // 2x the original number
 const bodyMat = new THREE.MeshStandardMaterial({ color:0x3a4a35, roughness:1 });
 const skinMat = new THREE.MeshStandardMaterial({ color:0x6a7a55, roughness:0.9 });
 const shirtMat = new THREE.MeshStandardMaterial({ color:0x4a3535, roughness:1 });
@@ -1268,6 +1268,13 @@ function agentShoot(agent, target, dist){
   const u = agent.userData;
   const w = weapons[u.weaponIdx];
   sfxShoot(w.kind);
+  // muzzle flash at the gun tip (same as the player)
+  if(!u.muzzleLight){
+    u.muzzleLight = new THREE.PointLight(0xffd9a0, 0, 10);
+    u.muzzleLight.position.set(0.34, 1.45, -1.05);
+    agent.add(u.muzzleLight);
+  }
+  u.muzzleLight.intensity = (w.kind === 'rifle') ? 5.5 * 0.2 : 5.5;
   const origin = new THREE.Vector3(agent.position.x, 1.5, agent.position.z);
   const dir = new THREE.Vector3(target.position.x - origin.x, 0, target.position.z - origin.z).normalize();
   // little spread around the target
@@ -1295,6 +1302,11 @@ function agentShoot(agent, target, dist){
     const from = origin.clone().addScaledVector(dir, 1.2);
     spawnTracer(from, dir, len, w.tracerSize);
   }
+  // shell casing — like the player, from the gun tip
+  const tip = agent.children[0].localToWorld(new THREE.Vector3(0.34, 1.40, -1.15)); // inner group: gun tip local anchor
+  const rightV = new THREE.Vector3(Math.cos(agent.rotation.y), 0, -Math.sin(agent.rotation.y));
+  const fwdV = new THREE.Vector3(-Math.sin(agent.rotation.y), 0, -Math.cos(agent.rotation.y));
+  spawnCasing(w.kind, tip, rightV, fwdV);
 }
 if(!DEV){
   for(const pk of pickupMeshes){
@@ -1647,14 +1659,15 @@ function spawnSparks(point){
 }
 // shell casings
 const casings = [];
-function spawnCasing(kind){
-  const gunWorld = new THREE.Vector3();
-  gunGroup.getWorldPosition(gunWorld);
+function spawnCasing(kind, originOverride, rightOverride, dirOverride){
+  const gunWorld = originOverride || new THREE.Vector3();
+  if(!originOverride) gunGroup.getWorldPosition(gunWorld);
   const casingColor = kind === 'shotgun' ? 0xd43a2a : 0xffd34d;
   const m = new THREE.Mesh(new THREE.BoxGeometry(0.018,0.018,0.045), new THREE.MeshBasicMaterial({ color:casingColor, transparent:true, opacity:1 }));
   m.position.copy(gunWorld).add(new THREE.Vector3((Math.random()-0.5)*0.06, (Math.random()-0.5)*0.06, (Math.random()-0.5)*0.06));
-  const right = new THREE.Vector3(Math.cos(camera.rotation.y), 0, -Math.sin(camera.rotation.y));
-  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  const right = rightOverride || new THREE.Vector3(Math.cos(camera.rotation.y), 0, -Math.sin(camera.rotation.y));
+  const dir = dirOverride || new THREE.Vector3();
+  if(!dirOverride) camera.getWorldDirection(dir);
   // small randomization so casings don't all fly one identical path
   const vel = right.multiplyScalar(2.3 + (Math.random()-0.5)*0.9)
     .add(new THREE.Vector3(0, 1.6 + (Math.random()-0.5)*0.5, 0))
@@ -1985,6 +1998,7 @@ function animate(){
           u.legR.rotation.x += (0 - u.legR.rotation.x) * Math.min(1, dt * 8);
         }
       }
+      if(u.muzzleLight && u.muzzleLight.intensity > 0) u.muzzleLight.intensity = Math.max(0, u.muzzleLight.intensity - dt * 38);
       const aimYaw = best ? Math.atan2(-(best.position.x - agent.position.x), -(best.position.z - agent.position.z)) : bc.h;
       agent.rotation.y += (aimYaw - agent.rotation.y) * Math.min(1, dt * 10);
       if(u.gun) u.gun.rotation.x += ((u.reloadT > 0 ? Math.PI/6 : 0) - u.gun.rotation.x) * Math.min(1, dt * 8);
