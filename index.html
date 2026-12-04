@@ -917,10 +917,23 @@ function makeAgent(x, z, headType){
     aEyeL.position.set(-0.09, headY + 0.05, -0.235); inner.add(aEyeL);
     const aEyeR = aEyeL.clone(); aEyeR.position.x = 0.09; inner.add(aEyeR);
   }
-  // arms + legs (dark, arms reaching forward)
-  const limbG = new THREE.BoxGeometry(0.2, 0.85, 0.2);
-  const armL = new THREE.Mesh(limbG, cloth); armL.position.set(-0.46, 1.32, -0.1); armL.rotation.x = -0.6; inner.add(armL);
-  const armR = armL.clone(); armR.position.x = 0.46; inner.add(armR);
+  // arms + legs (dark). right arm — holds the gun (grip at side of the body), left arm — helper angled diagonally toward it
+  const limbG = new THREE.BoxGeometry(0.2, 0.62, 0.2);
+  const armQuat = new THREE.Quaternion();
+  const poseArm = (dirV, arm)=>{
+    armQuat.setFromUnitVectors(new THREE.Vector3(0,-1,0), dirV.clone().normalize());
+    arm.quaternion.copy(armQuat);
+  };
+  // right arm — shoulder (0.46, 1.62, -0.05) → grip (0.30, 1.30, -0.46)
+  const armR = new THREE.Mesh(limbG, cloth);
+  armR.position.set(0.37, 1.46, -0.27);
+  poseArm(new THREE.Vector3(-0.294, -0.627, -0.732), armR);
+  inner.add(armR);
+  // left arm — shoulder (-0.46, 1.62, -0.05) → toward the gun (0.34, 1.42, -0.45)
+  const armL = new THREE.Mesh(limbG, cloth);
+  armL.position.set(-0.20, 1.56, -0.21);
+  poseArm(new THREE.Vector3(0.878, -0.186, -0.44), armL);
+  inner.add(armL);
   const legG = new THREE.BoxGeometry(0.22, 0.85, 0.22);
   const legL = new THREE.Mesh(legG, darkMat); legL.position.set(-0.18, 0.42, 0); inner.add(legL);
   const legR = legL.clone(); legR.position.x = 0.18; inner.add(legR);
@@ -1213,6 +1226,53 @@ function buildGun(idx){
 buildGun(0);
 camera.add(gunGroup);
 // ===== PICKUP WEAPON PRE-SELECT + FLOATING MODELS =====
+// ===== AGENT BOT WEAPONS =====
+const usedWeapons = new Set();
+for(const agent of agents){
+  const u = agent.userData;
+  const avail = weapons.map((w,i)=>i).filter(i => weapons[i].cls !== 'pistol' && !usedWeapons.has(i));
+  let idx;
+  do { idx = avail[Math.floor(Math.random()*avail.length)]; } while(usedWeapons.has(idx));
+  usedWeapons.add(idx);
+  const w = weapons[idx];
+  u.weaponIdx = idx;
+  u.cur = w.mag; u.reloadT = 0; u.lastShot = 0;
+  u.range = Math.min(w.falls[w.falls.length-1][0], 40);
+  u.gun = buildWeaponModel(idx);
+  u.gun.scale.multiplyScalar(0.8);
+  u.gun.position.set(0.34, 1.36, -0.33);
+  agent.children[0].add(u.gun);
+}
+function agentShoot(agent, target, dist){
+  const u = agent.userData;
+  const w = weapons[u.weaponIdx];
+  sfxShoot(w.kind);
+  const origin = new THREE.Vector3(agent.position.x, 1.5, agent.position.z);
+  const dir = new THREE.Vector3(target.position.x - origin.x, 0, target.position.z - origin.z).normalize();
+  // little spread around the target
+  dir.x += (Math.random()-0.5)*2*w.spread;
+  dir.z += (Math.random()-0.5)*2*w.spread;
+  dir.normalize();
+  raycaster.set(origin, dir); raycaster.far = 90;
+  const livingTargets = [];
+  for(const z of zombies){
+    if(z.visible && !z.userData.dead) z.traverse(o=>{ if(o.isMesh) livingTargets.push(o); });
+  }
+  const hits = raycaster.intersectObjects(livingTargets, false);
+  if(hits.length){
+    const hit = hits[0];
+    const zombie = hit.object.userData.zombie;
+    if(zombie && !zombie.userData.dead){
+      damageZombie(zombie, w.dmg * distanceFactor(w, dist), false);
+      spawnBlood(hit.point, 1);
+    }
+  }
+  if(Math.random() < (w.tracer ?? 0.5)){
+    const len = Math.max(0.3, (hits.length ? hits[0].distance : 42) - 1.2 + 4);
+    const from = origin.clone().addScaledVector(dir, 1.2);
+    spawnTracer(from, dir, len, w.tracerSize);
+  }
+}
 if(!DEV){
   for(const pk of pickupMeshes){
     if(pk.type !== 'weapon') continue;
@@ -1825,6 +1885,38 @@ function animate(){
     if(a.reloadT <= 0){ a.cur = weapons[curW].mag; a.reloadT = 0; updateAmmoHUD(); }
   }
   if(fireHeld && weapons[curW].auto) fire();
+  // ---- friendly agents (bots)
+  if(locked && !gameOver){
+    for(const agent of agents){
+      const u = agent.userData;
+      if(u.dead) continue;
+      const w = weapons[u.weaponIdx];
+      if(u.reloadT > 0){
+        u.reloadT -= dt;
+        if(u.reloadT <= 0){ u.cur = w.mag; u.reloadT = 0; }
+      }
+      // nearest living zombie within weapon range
+      let best = null, bestD = Infinity;
+      for(const z of zombies){
+        if(z.visible && !z.userData.dead){
+          const d = Math.hypot(z.position.x - agent.position.x, z.position.z - agent.position.z);
+          if(d < u.range && d < bestD){ best = z; bestD = d; }
+        }
+      }
+      const targetYaw = best ? Math.atan2(-(best.position.x - agent.position.x), -(best.position.z - agent.position.z)) : 0;
+      agent.rotation.y += (targetYaw - agent.rotation.y) * Math.min(1, dt * 10);
+      if(u.gun) u.gun.rotation.x += ((u.reloadT > 0 ? Math.PI/6 : 0) - u.gun.rotation.x) * Math.min(1, dt * 8);
+      if(best && u.reloadT <= 0 && u.cur > 0){
+        const nowMs = performance.now();
+        if(nowMs - u.lastShot >= w.rof){
+          u.lastShot = nowMs; u.cur--;
+          agentShoot(agent, best, bestD);
+        }
+      } else if(u.cur <= 0 && u.reloadT <= 0){
+        u.reloadT = w.reload; sfxReload(w.reload, w.pitch);
+      }
+    }
+  }
   // ---- boss spawns a zombie every 10 s while alive (max 20% of level zombies)
   if(bossZombie && !bossZombie.userData.dead){
     bossTimer -= dt;
