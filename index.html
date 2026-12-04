@@ -735,20 +735,45 @@ carRowS.forEach((s, i)=>{
 });
 // ===== PICKED-UP WEAPON POSITIONS =====
 const pickups = [
-  { s: TUNNEL_LEN*0.25 } // one ring — random non-pistol weapon
+  { s: TUNNEL_LEN*0.25, type:'bag' },   // medical bag lies on the floor
+  { s: TUNNEL_LEN*0.50, type:'weapon' } // one ring — random non-pistol weapon
 ];
+function makeWorldBag(){
+  const bag = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color:0x2a6a3a, roughness:0.8 });
+  const flapMat = new THREE.MeshStandardMaterial({ color:0x1f5230, roughness:0.85 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.28, 0.4), mat); body.position.y = 0.14; body.castShadow = true; bag.add(body);
+  const flap = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.10, 0.42), flapMat); flap.position.y = 0.32; bag.add(flap);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.05), new THREE.MeshStandardMaterial({ color:0x888877, metalness:0.7, roughness:0.35 })); buckle.position.set(0, 0.13, 0.21); bag.add(buckle);
+  const patch = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 16), new THREE.MeshStandardMaterial({ color:0xf0f0e8, roughness:0.6 })); patch.position.set(0, 0.39, 0); bag.add(patch);
+  const crossMat = new THREE.MeshStandardMaterial({ color:0xc01818, roughness:0.7 });
+  const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, 0.09), crossMat); crossV.position.set(0, 0.415, 0); bag.add(crossV);
+  const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.04, 0.03), crossMat); crossH.position.set(0, 0.415, 0); bag.add(crossH);
+  bag.rotation.y = 0.4;
+  return bag;
+}
 const pickupMeshes = pickups.map(pk=>{
   const g = new THREE.Group();
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,TUNNEL_H,16,1,true), new THREE.MeshBasicMaterial({ color:0x66ff88, transparent:true, opacity:0.14, blending:THREE.AdditiveBlending, side:THREE.DoubleSide, depthWrite:false }));
-  beam.position.set(0, TUNNEL_H/2, 0); g.add(beam);
-  const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.42), new THREE.MeshStandardMaterial({ color:0x1a4a2a, emissive:0x44ff77, emissiveIntensity:1.6 }));
-  orb.position.set(0, 1.9, 0); g.add(orb);
-  const pl = new THREE.PointLight(0x55ff77, 1.4, 18, 2);
-  pl.position.set(0, 2.2, 0); g.add(pl);
+  let orb;
+  let pl;
+  if(pk.type === 'weapon'){
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,TUNNEL_H,16,1,true), new THREE.MeshBasicMaterial({ color:0x66ff88, transparent:true, opacity:0.14, blending:THREE.AdditiveBlending, side:THREE.DoubleSide, depthWrite:false }));
+    beam.position.set(0, TUNNEL_H/2, 0); g.add(beam);
+    orb = new THREE.Group();
+    orb.position.set(0, 1.9, 0); g.add(orb);
+    pl = new THREE.PointLight(0x55ff77, 1.4, 18, 2);
+    pl.position.set(0, 2.2, 0); g.add(pl);
+  } else {
+    orb = new THREE.Group();
+    orb.position.set(0, 0, 0); g.add(orb);
+    g.add(makeWorldBag());
+    pl = new THREE.PointLight(0x55ff77, 1.2, 14, 2);
+    pl.position.set(0, 1.1, 0); g.add(pl);
+  }
   const p = pathPoint(pk.s, 0);
   g.position.set(p.x, 0, p.z); g.rotation.y = p.h;
   scene.add(g);
-  return { ...pk, group: g, orb, taken:false };
+  return { ...pk, group: g, orb, light: pl, taken:false, weaponIdx: null };
 });
 // ===== ZOMBIES ====
 const zombies = [];
@@ -991,8 +1016,7 @@ updateWeaponsHUD();
 // 3D weapon model in camera
 const gunGroup = new THREE.Group();
 const gunMats = { metal: new THREE.MeshStandardMaterial({ color:0x1a1d1a, roughness:0.45, metalness:0.8 }), wood: new THREE.MeshStandardMaterial({ color:0x4a3320, roughness:0.8 }), stainless: new THREE.MeshStandardMaterial({ color:0x8a8f8a, roughness:0.35, metalness:0.9 }) };
-function buildGun(idx){
-  while(gunGroup.children.length) gunGroup.remove(gunGroup.children[0]);
+function buildWeaponModel(idx){
   let gun;
   if(idx===0){ // DESERT EAGLE — rebuilt from bounding boxes (units ~mm, scale 0.05)
     const silver = new THREE.MeshStandardMaterial({ color:0x9a9e9a, roughness:0.3, metalness:0.5 });
@@ -1180,10 +1204,26 @@ function buildGun(idx){
     gun.scale.set(0.055, 0.055, 0.055);
   }
   gun.position.set(0, 0, 0);
-  gunGroup.add(gun);
+  return gun;
+}
+function buildGun(idx){
+  while(gunGroup.children.length) gunGroup.remove(gunGroup.children[0]);
+  gunGroup.add(buildWeaponModel(idx));
 }
 buildGun(0);
 camera.add(gunGroup);
+// ===== PICKUP WEAPON PRE-SELECT + FLOATING MODELS =====
+if(!DEV){
+  for(const pk of pickupMeshes){
+    if(pk.type !== 'weapon') continue;
+    const avail = weapons.map((w,i)=>i).filter(i=>weapons[i].cls==='nonpistol' && !unlocked[i]);
+    if(!avail.length) continue;
+    pk.weaponIdx = avail[Math.floor(Math.random()*avail.length)];
+    const model = buildWeaponModel(pk.weaponIdx);
+    model.scale.multiplyScalar(0.8);
+    pk.orb.add(model);
+  }
+}
 // ===== GREEN COURIER BAG (left) =====
 const bagGroup = new THREE.Group();
 const sBagMat = new THREE.MeshStandardMaterial({ color:0x2a6a3a, roughness:0.8 });
@@ -1213,7 +1253,9 @@ bagGroup.add(crossH);
 // shift down (50% of own height) and tilt 15° right
 bagGroup.position.y = -0.3;
 bagGroup.rotation.z = -0.2618;
+bagGroup.visible = false;
 camera.add(bagGroup);
+if(DEV) bagGroup.visible = true;
 // ===== START SCENE (dedicated start-screen preview) =====
 const startScene = new THREE.Scene();
 startScene.background = new THREE.Color(0x050608);
@@ -1998,12 +2040,20 @@ function animate(){
   // ---- weapon: pickup
   for(const pk of pickupMeshes){
     if(pk.taken) continue;
-    pk.orb.rotation.y += dt * 2.2; pk.orb.position.y = 1.9 + Math.sin(now*0.002 + pk.s) * 0.18;
+    if(pk.type === 'weapon'){
+      pk.orb.rotation.y += dt * 2.2; pk.orb.position.y = 1.9 + Math.sin(now*0.002 + pk.s) * 0.18;
+    } else {
+      if(pk.light) pk.light.intensity = 1.1 + Math.sin(now*0.004 + pk.s) * 0.55;
+    }
     if(pathCoords(player.x, player.z).s >= pk.s - 0.6){
       pk.taken = true;
       scene.remove(pk.group);
-      const avail = weapons.map((w,i)=>i).filter(i=>weapons[i].cls==='nonpistol' && !unlocked[i]);
-      if(avail.length) unlockWeapon(avail[Math.floor(Math.random()*avail.length)]);
+      if(pk.type === 'bag'){
+        bagGroup.visible = true;
+        showMsg('FOUND: MEDICAL BAG');
+      } else if(pk.weaponIdx != null){
+        unlockWeapon(pk.weaponIdx);
+      }
     }
   }
   // ---- finish
