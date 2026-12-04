@@ -1200,7 +1200,7 @@ function fire(){
   a.cur--; a.lastShot = now;
   sfxShoot(w.kind);
   recoil = w.kick; recoilZ = -0.05;
-  muzzleLight.intensity = 5.5;
+  muzzleLight.intensity = (w.kind === 'rifle') ? 5.5 * 0.2 : 5.5; // M4A1: 80% dimmer flash
   muzzleFlash.t = performance.now();
   // bottom HUD update
   updateAmmoHUD();
