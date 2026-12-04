@@ -830,7 +830,7 @@ const weapons = [
   { name:'FN P90', key:'2', cls:'nonpistol', mag:50, dmg:1.5*0.75, rof:90/1.5, spread:0.035*0.5, reload:3.0*1.2, kick:0.05, kind:'p90', auto:true, tracer:0.4, tracerSize:0.022, pitch:330, slow:0.0, falls:[[4,1.0],[25,0.5]] },
   { name:'M4A1', key:'2', cls:'nonpistol', mag:30, dmg:1.5, rof:113, spread:0.015, reload:3.0, kick:0.06*0.75*0.75, kind:'rifle', auto:true, tracer:0.4, tracerSize:0.022, pitch:380, slow:0.10, falls:[[35,1.0],[100,0.5]] },
   { name:'MG', key:'2', cls:'nonpistol', mag:200, dmg:1, rof:90, spread:0.035, reload:10.0, kick:0.045, kind:'mg', auto:true, tracer:0.4, tracerSize:0.022, pitch:230, slow:0.25, falls:[[4,1.0],[35,0.75]] },
-  { name:'SHOTGUN', key:'2', cls:'nonpistol', mag:6, dmg:5, rof:1100, spread:0.10, reload:6.0, kick:0.24, kind:'shotgun', auto:false, tracer:1.0, tracerSize:0.05, pellets:6, pitch:560, slow:0.10, falls:[[4,2.0],[25,0.5],[35,0.0]] }
+  { name:'M1 Benelli', key:'2', cls:'nonpistol', mag:6, dmg:5, rof:1100, spread:0.10, reload:6.0, kick:0.24, kind:'shotgun', auto:false, tracer:1.0, tracerSize:0.05, pellets:6, pitch:560, slow:0.10, falls:[[4,2.0],[25,0.5],[35,0.0]] }
 ];
 let unlocked = weapons.map(w=>w.cls==='pistol'); // pistol with you
 let curW = 0;
@@ -957,19 +957,47 @@ function buildGun(idx){
     const stock = new THREE.Mesh(new THREE.BoxGeometry(0.11,0.2,0.38), new THREE.MeshStandardMaterial({ color:0x0d0d0d, roughness:0.7, metalness:0.3 })); stock.position.set(0,-0.04,0.24); gun.add(stock);
     const sight = new THREE.Mesh(new THREE.BoxGeometry(0.04,0.08,0.09), gunMats.metal); sight.position.set(0,0.16,-0.5); gun.add(sight);
     const greenDot = new THREE.Mesh(new THREE.BoxGeometry(0.012,0.012,0.012), new THREE.MeshBasicMaterial({ color:0x44ff44 })); greenDot.position.set(0,0.205,-0.5); gun.add(greenDot);
-  } else if(idx===4){ // shotgun
-    gun = new THREE.Group();
-    const blackMat = new THREE.MeshStandardMaterial({ color:0x121314, roughness:0.55, metalness:0.35 });
+  } else if(idx===4){ // M1 Benelli — rebuilt from reference block coordinates (units ~mm, scale 0.055)
+    const gunmetal = new THREE.MeshStandardMaterial({ color:0x1c1f22, roughness:0.42, metalness:0.72 });
     const darkBlue = new THREE.MeshStandardMaterial({ color:0x1b2f5e, roughness:0.6, metalness:0.25 });
-    const sightMat = new THREE.MeshStandardMaterial({ color:0x171717, roughness:0.7, metalness:0.0 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.11,0.17,0.78), blackMat); body.position.z=-0.34; gun.add(body);
-    const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.125,0.19,0.34), darkBlue); cowl.position.set(0,-0.005,-0.52); gun.add(cowl);
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.78,10), blackMat); barrel.rotation.x=Math.PI/2; barrel.position.set(0,0.035,-0.68); gun.add(barrel);
-    const stock = new THREE.Mesh(new THREE.BoxGeometry(0.1,0.18,0.34), blackMat); stock.position.set(0,-0.03,0.14); gun.add(stock);
-    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.09,0.2,0.12), blackMat); grip.position.set(0,-0.17,-0.02); grip.rotation.x=0.4; gun.add(grip);
-    const sight = new THREE.Mesh(new THREE.BoxGeometry(0.03,0.06,0.09), sightMat); sight.position.set(0,0.115,-0.60); gun.add(sight);
-    const greenDot = new THREE.Mesh(new THREE.BoxGeometry(0.012,0.012,0.012), new THREE.MeshBasicMaterial({ color:0xf0f8ec }));
-    greenDot.position.set(0, 0.15, -0.60); gun.add(greenDot);
+    const polymer = new THREE.MeshStandardMaterial({ color:0x111214, roughness:0.85, metalness:0.05 });
+    const sightMat = new THREE.MeshStandardMaterial({ color:0x141414, roughness:0.7, metalness:0.0 });
+    gun = new THREE.Group();
+    const box = (x0,y0,z0,x1,y1,z1,mat)=>{
+      const m = new THREE.Mesh(new THREE.BoxGeometry(x1-x0, y1-y0, z1-z0), mat);
+      m.position.set((x0+x1)/2, (y0+y1)/2, (z0+z1)/2);
+      gun.add(m); return m;
+    };
+    const prism = (top0, top1, bot0, bot1, zHalf, mat)=>{
+      const shape = new THREE.Shape();
+      shape.moveTo(top0.x, top0.y); shape.lineTo(top1.x, top1.y);
+      shape.lineTo(bot1.x, bot1.y); shape.lineTo(bot0.x, bot0.y); shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: zHalf*2, bevelEnabled: false });
+      geo.translate(0, 0, -zHalf);
+      const m = new THREE.Mesh(geo, mat); gun.add(m); return m;
+    };
+    // Main Receiver
+    box(-4.0, -0.4, -0.75, 3.0, 1.6, 0.75, gunmetal);
+    // Polymer Forend / Handguard — dark blue front cowl
+    box(3.0, -0.3, -0.8, 9.5, 1.1, 0.8, darkBlue);
+    // Smoothbore Barrel
+    box(3.0, 0.8, -0.35, 15.5, 1.5, 0.35, gunmetal);
+    // Underbarrel Magazine Tube & Clamp
+    box(9.5, 0.0, -0.35, 15.0, 0.7, 0.35, gunmetal);
+    // Pistol Grip (12° Backward Angle)
+    prism({x:-4.2,y:-0.4}, {x:-2.0,y:-0.4}, {x:-5.0,y:-4.0}, {x:-2.8,y:-4.0}, 0.65, polymer);
+    // Tactical Buttstock
+    box(-13.5, -1.8, -0.65, -4.0, 1.2, 0.65, polymer);
+    // Trigger Guard
+    box(-2.0, -1.4, -0.35, 0.2, -0.4, 0.35, gunmetal);
+    // Rear Ghost-Ring Sight
+    box(-3.6, 1.6, -0.45, -2.6, 2.5, 0.45, sightMat);
+    // Front Blade Iron Sight
+    box(14.2, 1.5, -0.15, 15.1, 2.5, 0.15, sightMat);
+    // Front Sight White Phosphor Aiming Dot (user-facing)
+    box(14.16, 2.15, -0.07, 14.2, 2.3, 0.07, new THREE.MeshBasicMaterial({ color:0xf0f8ec }));
+    gun.rotation.y = Math.PI/2;   // +x (forward) -> -z (camera forward)
+    gun.scale.set(0.055, 0.055, 0.055);
   }
   gun.position.set(0, 0, 0);
   gunGroup.add(gun);
