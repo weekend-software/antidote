@@ -89,8 +89,8 @@
     <div class="wslot locked" data-w="2">2 —</div>
   </div>
   <div id="weapon-panel">
-    <div id="weapon-name">DESERT EAGLE</div>
-    <div id="ammo">12 / 12</div>
+    <div id="weapon-name">DESERT EAGLE .357</div>
+    <div id="ammo">9 / 9</div>
   </div>
 </div>
 <div id="death-overlay"></div>
@@ -826,7 +826,7 @@ const bossZombie = makeBigZombie(bossPos.x, bossPos.z);
 let killed = 0;
 // ===== WEAPONS =====
 const weapons = [
-  { name:'DESERT EAGLE', key:'1', cls:'pistol', mag:12, dmg:2.5*1.75, rof:430, spread:0.008, reload:2.0, kick:0.12, kind:'de', auto:false, tracer:0.8, tracerSize:0.02, pitch:900, slow:0, falls:[[4,1.0],[35,0.75]] },
+  { name:'DESERT EAGLE .357', key:'1', cls:'pistol', mag:9, dmg:2.5*1.75, rof:430, spread:0.008, reload:2.0, kick:0.12, kind:'de', auto:false, tracer:0.8, tracerSize:0.02, pitch:900, slow:0, falls:[[4,1.0],[35,0.75]] },
   { name:'FN P90', key:'2', cls:'nonpistol', mag:50, dmg:1.5*0.75, rof:90/1.5, spread:0.035*0.5, reload:3.0*1.2, kick:0.05, kind:'p90', auto:true, tracer:0.4, tracerSize:0.022, pitch:330, slow:0.0, falls:[[4,1.0],[25,0.5]] },
   { name:'M4A1', key:'2', cls:'nonpistol', mag:30, dmg:1.5, rof:113, spread:0.015, reload:3.0, kick:0.06*0.75*0.75, kind:'rifle', auto:true, tracer:0.4, tracerSize:0.022, pitch:380, slow:0.10, falls:[[35,1.0],[100,0.5]] },
   { name:'MG', key:'2', cls:'nonpistol', mag:200, dmg:1, rof:90, spread:0.035, reload:10.0, kick:0.045, kind:'mg', auto:true, tracer:0.4, tracerSize:0.022, pitch:230, slow:0.25, falls:[[4,1.0],[35,0.75]] },
