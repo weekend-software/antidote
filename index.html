@@ -790,10 +790,14 @@ function makeZombie(x, z, glowEyes = false){
   const head = new THREE.Mesh(new THREE.BoxGeometry(hv.size, hv.size, hv.size), zSkin);
   head.position.y = headY; head.castShadow = true; inner.add(head);
   const eyeM = new THREE.MeshStandardMaterial({ color:0x0a0303, emissive: glowEyes ? 0x3d0000 : 0x000000, emissiveIntensity: glowEyes ? 2.0 : 0 });
+  const eyeMeshes = [];
   [-0.25, 0.25].forEach(f=>{
     const eye = new THREE.Mesh(new THREE.BoxGeometry(hv.size*0.18, hv.size*0.12, 0.03), eyeM);
     eye.position.set(f*hv.size, headY + hv.size*0.08, -(hv.size/2 + 0.02)); inner.add(eye);
+    eyeMeshes.push(eye);
   });
+  head.userData.isHead = true;
+  eyeMeshes.forEach(e=> e.userData.isHead = true);
   const limbG = new THREE.BoxGeometry(av.w, av.h, av.w);
   const armL = new THREE.Mesh(limbG, zArm); armL.position.set(-(tv.w/2 + av.w*0.55), 1.32, -0.1); armL.rotation.x = -0.7; inner.add(armL);
   const armR = armL.clone(); armR.position.x = (tv.w/2 + av.w*0.55); inner.add(armR);
@@ -1301,8 +1305,9 @@ function fire(){
             zombie.userData.flash = 0.12; // red blink — same as hitting a living zombie
           }
         } else {
-          damageZombie(zombie, w.dmg * factor);
-          if(!bloodSpawned){ spawnBlood(hit.point); bloodSpawned = true; }
+          const isHeadshot = !!hit.object.userData.isHead;
+          damageZombie(zombie, w.dmg * factor * (isHeadshot ? 3 : 1), isHeadshot); // +200% damage on head
+          if(!bloodSpawned){ spawnBlood(hit.point, isHeadshot ? 2 : 1); bloodSpawned = true; } // +100% blood on head
         }
       }
     }
@@ -1340,14 +1345,14 @@ function distanceFactor(w, dist){
   }
   return k[k.length-1][1];
 }
-function damageZombie(z, dmg){
+function damageZombie(z, dmg, isHeadshot = false){
   z.userData.hp -= dmg;
   if(z.userData.boss) z.userData.alerted = true;
   sfxZombieGroan();
   z.userData.flash = 0.12;
   if(z.userData.hp <= 0 && !z.userData.dead){
     z.userData.dead = true; z.userData.fall = 0.0001; z.userData.deadTime = 0;
-    z.userData.willRevive = !z.userData.boss && !z.userData.revived && Math.random() < 0.2;
+    z.userData.willRevive = isHeadshot ? false : (!z.userData.boss && !z.userData.revived && Math.random() < 0.2);
     killed++;
     showMsg('Zombie killed · ' + killed);
     updateObjective();
@@ -1393,8 +1398,8 @@ function spawnCasing(kind){
 }
 // blood particles
 const bloods = [];
-function spawnBlood(point){
-  for(let i=0;i<5;i++){
+function spawnBlood(point, mult = 1){
+  for(let i=0;i<5*mult;i++){
     const p = new THREE.Mesh(new THREE.SphereGeometry(0.035, 5, 5), new THREE.MeshBasicMaterial({ color:0x8a1515 }));
     p.position.copy(point).add(new THREE.Vector3((Math.random()-0.5)*0.15, (Math.random()-0.5)*0.15, (Math.random()-0.5)*0.15));
     bloods.push({ mesh:p, vel:new THREE.Vector3((Math.random()-0.5)*2.2, 1+Math.random()*1.6, (Math.random()-0.5)*2.2), life:0.7 });
