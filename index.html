@@ -713,8 +713,10 @@ function makeCar(x, z, ry, color){
 }
 // lay cars out along the tunnel path (arclength s) — max 2 per 50 m
 const carRowS = [];
-const carRowCount = Math.max(2, Math.round(TUNNEL_LEN / 100));
-for(let k=0;k<carRowCount;k++) carRowS.push(60 + (TUNNEL_LEN - 120) * (k / (carRowCount - 1)));
+const carRowCount = Math.max(1, Math.round(TUNNEL_LEN / 200)); // 50% fewer cars
+for(let k=0;k<carRowCount;k++){
+  carRowS.push(carRowCount === 1 ? (60 + (TUNNEL_LEN - 120)/2) : 60 + (TUNNEL_LEN - 120) * (k / (carRowCount - 1)));
+}
 function carLateralOffset(jitter, side, i){
   const hw = 1.15*CAR_SCALE, hd = 2.15*CAR_SCALE;
   // rotated lateral half-extent of the car (relative to tunneled heading)
@@ -777,7 +779,7 @@ const pickupMeshes = pickups.map(pk=>{
 });
 // ===== ZOMBIES ====
 const zombies = [];
-const zombieCount = DEV ? 18 : 92;
+const zombieCount = DEV ? 54 : 276; // 3x the original number
 const bodyMat = new THREE.MeshStandardMaterial({ color:0x3a4a35, roughness:1 });
 const skinMat = new THREE.MeshStandardMaterial({ color:0x6a7a55, roughness:0.9 });
 const shirtMat = new THREE.MeshStandardMaterial({ color:0x4a3535, roughness:1 });
@@ -842,7 +844,7 @@ function makeZombie(x, z, glowEyes = false){
   const legR = legL.clone(); legR.position.x = (lv.w*0.8); inner.add(legR);
   g.position.set(x, 0, z);
   const hp = 8 + Math.random()*4;
-  g.userData = { torso, head, armL, armR, legL, legR, hp, maxHp: hp, dead:false, fall:0, revived:false, willRevive:false, phase: Math.random()*Math.PI*2, speed: 0.9 + Math.random()*0.7, id: Math.random() };
+  g.userData = { torso, head, armL, armR, legL, legR, hp, maxHp: hp, dead:false, fall:0, revived:false, willRevive:false, phase: Math.random()*Math.PI*2, speed: 0.9 * (1 + Math.random() * 0.2), id: Math.random() };
   g.traverse(o=>{ if(o.isMesh) o.userData.zombie = g; });
   scene.add(g);
   zombies.push(g);
@@ -854,6 +856,23 @@ for(let i=0; i<zombieCount; i++){
   const lat = (Math.random()*2-1) * (TUNNEL_W/2 - 2.4);
   const p = pathPoint(s, lat);
   makeZombie(p.x, p.z);
+}
+// ===== DECORATIVE DEAD ZOMBIES (non-vanishing, 5 per 50 m) =====
+const decorCount = Math.round(TUNNEL_LEN / 10);
+for(let i=0; i<decorCount; i++){
+  const s = 10 + i * 10 + (Math.random()*4 - 2);
+  const lat = (Math.random()*2-1) * (TUNNEL_W/2 - 2.2);
+  const p = pathPoint(Math.min(s, TUNNEL_LEN - 5), lat);
+  const d = makeZombie(p.x, p.z);
+  const zi = zombies.indexOf(d);
+  if(zi >= 0) zombies.splice(zi, 1); // remove from gameplay — decorative only
+  d.rotation.x = -Math.PI/2 * 0.98;
+  d.position.y = 0.18;
+  d.rotation.y = Math.random() * Math.PI * 2;
+  d.position.x = p.x; d.position.z = p.z;
+  d.userData.armL.rotation.x = -0.4; d.userData.armR.rotation.x = -0.4;
+  d.userData.legL.rotation.x = 0; d.userData.legR.rotation.x = 0;
+  d.userData.dead = true; d.userData.decor = true;
 }
 // final boss — bigger body
 function makeBigZombie(x, z){
@@ -1254,6 +1273,8 @@ function agentShoot(agent, target, dist){
   // little spread around the target
   dir.x += (Math.random()-0.5)*2*w.spread;
   dir.z += (Math.random()-0.5)*2*w.spread;
+  // floating aim error: +-1 degree
+  dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), (Math.random()-0.5) * 2 * Math.PI/180);
   dir.normalize();
   raycaster.set(origin, dir); raycaster.far = 90;
   const livingTargets = [];
@@ -1597,7 +1618,7 @@ function damageZombie(z, dmg, isHeadshot = false){
   z.userData.flash = 0.12;
   if(z.userData.hp <= 0 && !z.userData.dead){
     z.userData.dead = true; z.userData.fall = 0.0001; z.userData.deadTime = 0;
-    z.userData.willRevive = isHeadshot ? false : (!z.userData.boss && !z.userData.revived && Math.random() < 0.2);
+    z.userData.willRevive = isHeadshot ? false : (!z.userData.boss && !z.userData.revived && Math.random() < 0.4);
     killed++;
     showMsg('Zombie killed · ' + killed);
     updateObjective();
@@ -1986,11 +2007,15 @@ function animate(){
       const cap = Math.ceil(zombieCount * 0.2);
       const aliveSpawned = zombies.filter(z => z.userData.bossSpawned && !z.userData.dead).length;
       if(aliveSpawned < cap){
+        const spawnCount = Math.min(3, cap - aliveSpawned);
         const bc = pathCoords(bossZombie.position.x, bossZombie.position.z);
         const sSpawn = Math.min(TUNNEL_LEN - 2, bc.s + 8);
-        const p = pathPoint(sSpawn, (Math.random()*2-1) * (TUNNEL_W/2 - 2.4));
-        const nz = makeZombie(p.x, p.z);
-        nz.userData.bossSpawned = true;
+        for(let n = 0; n < spawnCount; n++){
+          const lat = (Math.random()*2-1) * (TUNNEL_W/2 - 2.4);
+          const p = pathPoint(sSpawn + (Math.random()*3 - 1.5), lat);
+          const nz = makeZombie(p.x, p.z);
+          nz.userData.bossSpawned = true;
+        }
       }
     }
   }
@@ -2014,12 +2039,14 @@ function animate(){
         z.rotation.x = -f * (Math.PI/2) * 0.98;
         z.position.y = f * 0.18;
       } else {
-        // lying on the floor — twitch limbs for 10 seconds
-        const t = u.deadTime;
-        u.armL.rotation.x = -0.4 + Math.sin(t*7.3)*0.55;
-        u.armR.rotation.x = -0.4 + Math.sin(t*5.1 + 2.1)*0.55;
-        u.legL.rotation.x = Math.sin(t*6.1 + 1.0)*0.55;
-        u.legR.rotation.x = Math.sin(t*4.7 + 3.4)*0.55;
+        // lying on the floor — twitch limbs for 10 seconds (only if this zombie will revive)
+        if(u.willRevive && !u.revived){
+          const t = u.deadTime;
+          u.armL.rotation.x = -0.4 + Math.sin(t*7.3)*0.55;
+          u.armR.rotation.x = -0.4 + Math.sin(t*5.1 + 2.1)*0.55;
+          u.legL.rotation.x = Math.sin(t*6.1 + 1.0)*0.55;
+          u.legR.rotation.x = Math.sin(t*4.7 + 3.4)*0.55;
+        }
         if(u.deadTime > 10){
           if(u.willRevive && !u.revived){
             u.willRevive = false;
@@ -2063,7 +2090,7 @@ function animate(){
     const dPlayer = Math.hypot(player.x - z.position.x, player.z - z.position.z);
     if(dPlayer < nearestDist){ nearestDist = dPlayer; nearestAgent = null; nearestX = player.x; nearestZ = player.z; }
     // boss patrol / chase logic
-    if(u.boss && !u.alerted && nearestDist < 26) u.alerted = true; // sees an opponent — hunt
+    if(u.boss && !u.alerted && nearestDist < 52) u.alerted = true; // sees an opponent — hunt
     if(u.boss && !u.alerted){
       // patrol side-to-side near the exit at 125% of a normal zombie's speed
       const patrolSpeed = 1.25;
@@ -2093,7 +2120,7 @@ function animate(){
     const dz = nearestZ - z.position.z;
     const dist = Math.hypot(dx, dz);
     u.phase += dt * (4 + u.speed*2);
-    const near = dist < 26 || u.bossSpawned; // boss-spawned zombies always hunt the nearest opponent
+    const near = dist < 52 || u.bossSpawned; // boss-spawned zombies always hunt the nearest opponent
     if(near){
       z.rotation.y = Math.atan2(dx, dz);
       if(dist > 1.0){
@@ -2123,6 +2150,42 @@ function animate(){
           showMsg('Zombie attack!');
           if(health <= 0){ health = 0; gameOverScreen(false); }
         }
+      }
+    } else {
+      // idle — wander 3-5 m in a random direction every 3-12 s
+      if(u.wanderTimer == null) u.wanderTimer = 3 + Math.random()*9;
+      u.wanderTimer -= dt;
+      if(u.wanderTimer <= 0){
+        u.wanderDir = Math.random() * Math.PI * 2;
+        u.wanderDist = 3 + Math.random()*2;
+        u.wanderTimer = 3 + Math.random()*9;
+      }
+      if(u.wanderDist > 0){
+        const step = Math.min(0.8 * dt, u.wanderDist);
+        u.wanderDist -= step;
+        const nx = z.position.x + Math.sin(u.wanderDir) * step;
+        const nz = z.position.z + Math.cos(u.wanderDir) * step;
+        const bc2 = pathCoords(nx, nz);
+        const half = TUNNEL_W/2 - 0.9;
+        if(Math.abs(bc2.lat) > half){
+          const p = pathPoint(bc2.s, Math.sign(bc2.lat) * half);
+          z.position.x = p.x; z.position.z = p.z;
+        } else {
+          z.position.x = nx; z.position.z = nz;
+        }
+        z.rotation.y = u.wanderDir;
+        z.position.y = Math.abs(Math.sin(u.phase))*0.04;
+        u.legL.rotation.x = Math.sin(u.phase)*0.4;
+        u.legR.rotation.x = -Math.sin(u.phase)*0.4;
+        u.armL.rotation.x = -0.7 + Math.sin(u.phase)*0.14;
+        u.armR.rotation.x = -0.7 - Math.sin(u.phase)*0.14;
+      } else {
+        // standing still — gentle idle sway
+        z.position.y = 0;
+        u.armL.rotation.x += (-0.7 - u.armL.rotation.x) * Math.min(1, dt * 6);
+        u.armR.rotation.x += (-0.7 - u.armR.rotation.x) * Math.min(1, dt * 6);
+        u.legL.rotation.x += (0 - u.legL.rotation.x) * Math.min(1, dt * 6);
+        u.legR.rotation.x += (0 - u.legR.rotation.x) * Math.min(1, dt * 6);
       }
     }
   }
