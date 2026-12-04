@@ -1891,7 +1891,7 @@ function animate(){
   if(locked && !gameOver){
     agentMoveTimer -= dt;
     if(agentMoveTimer <= 0){
-      agentMoveTimer = 5;
+      agentMoveTimer = 2.5;
       // rearmost agent (closest to the entrance) gets a move command
       const rear = agents.filter(a=>!a.userData.dead).sort((a,b)=>pathCoords(a.position.x,a.position.z).s - pathCoords(b.position.x,b.position.z).s)[0];
       if(rear){
@@ -1909,6 +1909,7 @@ function animate(){
     for(const agent of agents){
       const u = agent.userData;
       if(u.dead){
+        u.moving = false;
         // fall over (simple fall animation)
         if(u.fall == null || u.fall < 1){
           u.fall = u.fall == null ? 0.0001 : u.fall + dt * 2.4;
@@ -1937,17 +1938,18 @@ function animate(){
       const lateralTarget = u.side * 4.0;
       const newLat = bc.lat + (lateralTarget - bc.lat) * Math.min(1, dt * 2);
       let moved = false;
+      u.moving = false;
       if(u.reloadT > 0 && best){
         const newS = Math.max(2, bc.s - 3.6 * dt);
         const p = pathPoint(newS, newLat);
-        agent.position.x = p.x; agent.position.z = p.z; moved = true;
+        agent.position.x = p.x; agent.position.z = p.z; moved = true; u.moving = true;
       } else if(bc.s < u.targetS - 0.15){
         const newS = Math.min(TUNNEL_LEN - 2, bc.s + 4.2 * dt);
         const p = pathPoint(newS, newLat);
-        agent.position.x = p.x; agent.position.z = p.z; moved = true;
+        agent.position.x = p.x; agent.position.z = p.z; moved = true; u.moving = true;
       } else if(Math.abs(newLat - bc.lat) > 0.001){
         const p = pathPoint(bc.s, newLat);
-        agent.position.x = p.x; agent.position.z = p.z; moved = true;
+        agent.position.x = p.x; agent.position.z = p.z; moved = true; u.moving = true;
       }
       // step animation
       if(moved){
@@ -2253,7 +2255,7 @@ function animate(){
   headRenderer.render(headScene, headCamera);
   for(const fh of friendHeads){
     const st = fh.state;
-    if(player.moving) st.bob += dt * 8.5; else st.bob *= 0.94;
+    if(fh.agent.userData.moving) st.bob += dt * 8.5; else st.bob *= 0.94;
     fh.group.position.y = Math.sin(st.bob) * 0.07;
     fh.group.rotation.z = Math.sin(st.bob * 0.5) * 0.045;
     const wantSquint = fireHeld ? 0.32 : 1.0;
