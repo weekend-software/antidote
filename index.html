@@ -939,7 +939,7 @@ function makeAgent(x, z, headType){
   const legR = legL.clone(); legR.position.x = 0.18; inner.add(legR);
   g.position.set(x, 0, z);
   g.rotation.y = 0; // face tunnel forward (toward the exit, -z)
-  g.userData = { agent: true, hp: 200, maxHp: 200, dmg: 0.5, headType, dead: false, colorSet: 'dark', phase: Math.random()*Math.PI*2 };
+  g.userData = { agent: true, hp: 200, maxHp: 200, dmg: 0.5, headType, dead: false, colorSet: 'dark', phase: Math.random()*Math.PI*2, legL, legR, armL, armR };
   scene.add(g);
   agents.push(g);
   return g;
@@ -1238,6 +1238,8 @@ for(const agent of agents){
   u.weaponIdx = idx;
   u.cur = w.mag; u.reloadT = 0; u.lastShot = 0;
   u.range = Math.min(w.falls[w.falls.length-1][0], 40);
+  u.side = agent.position.x < 0 ? -1 : 1; // left agent — left side, right agent — right side
+  u.targetS = null; // set lazily on first move command / frame
   u.gun = buildWeaponModel(idx);
   u.gun.scale.multiplyScalar(0.8);
   u.gun.position.set(0.34, 1.36, -0.33);
@@ -1792,7 +1794,7 @@ function collide(px, pz){
 }
 // ===== DYNAMICS LOOP =====
 let lastT = performance.now();
-let zombieAttackT = 0, bossTimer = 10;
+let zombieAttackT = 0, bossTimer = 10, agentMoveTimer = 0;
 function animate(){
   requestAnimationFrame(animate);
   const now = performance.now();
@@ -1887,13 +1889,61 @@ function animate(){
   if(fireHeld && weapons[curW].auto) fire();
   // ---- friendly agents (bots)
   if(locked && !gameOver){
+    agentMoveTimer -= dt;
+    if(agentMoveTimer <= 0){
+      agentMoveTimer = 5;
+      // rearmost agent (closest to the entrance) gets a move command
+      const rear = agents.filter(a=>!a.userData.dead).sort((a,b)=>pathCoords(a.position.x,a.position.z).s - pathCoords(b.position.x,b.position.z).s)[0];
+      if(rear){
+        const other = agents.find(a=>a!==rear && !a.userData.dead);
+        const playerS = pathCoords(player.x, player.z).s;
+        if(other){
+          const otherS = pathCoords(other.position.x, other.position.z).s;
+          // pick the target point closer to the exit (larger tunnel coordinate)
+          rear.userData.targetS = Math.max(playerS + 5, otherS);
+        } else {
+          rear.userData.targetS = playerS + 5;
+        }
+      }
+    }
     for(const agent of agents){
       const u = agent.userData;
       if(u.dead) continue;
+      if(u.targetS == null) u.targetS = pathCoords(player.x, player.z).s + 5;
       const w = weapons[u.weaponIdx];
       if(u.reloadT > 0){
         u.reloadT -= dt;
         if(u.reloadT <= 0){ u.cur = w.mag; u.reloadT = 0; }
+      }
+      // ---- movement (retreat during reload, advance toward targetS, else hold)
+      const bc = pathCoords(agent.position.x, agent.position.z);
+      const lateralTarget = u.side * 4.0;
+      const newLat = bc.lat + (lateralTarget - bc.lat) * Math.min(1, dt * 2);
+      let moved = false;
+      if(u.reloadT > 0){
+        const newS = Math.max(2, bc.s - 3.6 * dt);
+        const p = pathPoint(newS, newLat);
+        agent.position.x = p.x; agent.position.z = p.z; moved = true;
+      } else if(bc.s < u.targetS - 0.15){
+        const newS = Math.min(TUNNEL_LEN - 2, bc.s + 4.2 * dt);
+        const p = pathPoint(newS, newLat);
+        agent.position.x = p.x; agent.position.z = p.z; moved = true;
+      } else if(Math.abs(newLat - bc.lat) > 0.001){
+        const p = pathPoint(bc.s, newLat);
+        agent.position.x = p.x; agent.position.z = p.z; moved = true;
+      }
+      // step animation
+      if(moved){
+        u.phase += dt * 8;
+        if(u.legL && u.legR){
+          u.legL.rotation.x = Math.sin(u.phase)*0.55;
+          u.legR.rotation.x = -Math.sin(u.phase)*0.55;
+        }
+      } else {
+        if(u.legL && u.legR){
+          u.legL.rotation.x += (0 - u.legL.rotation.x) * Math.min(1, dt * 8);
+          u.legR.rotation.x += (0 - u.legR.rotation.x) * Math.min(1, dt * 8);
+        }
       }
       // nearest living zombie within weapon range
       let best = null, bestD = Infinity;
@@ -1903,8 +1953,8 @@ function animate(){
           if(d < u.range && d < bestD){ best = z; bestD = d; }
         }
       }
-      const targetYaw = best ? Math.atan2(-(best.position.x - agent.position.x), -(best.position.z - agent.position.z)) : 0;
-      agent.rotation.y += (targetYaw - agent.rotation.y) * Math.min(1, dt * 10);
+      const aimYaw = best ? Math.atan2(-(best.position.x - agent.position.x), -(best.position.z - agent.position.z)) : bc.h;
+      agent.rotation.y += (aimYaw - agent.rotation.y) * Math.min(1, dt * 10);
       if(u.gun) u.gun.rotation.x += ((u.reloadT > 0 ? Math.PI/6 : 0) - u.gun.rotation.x) * Math.min(1, dt * 8);
       if(best && u.reloadT <= 0 && u.cur > 0){
         const nowMs = performance.now();
