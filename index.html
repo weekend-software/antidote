@@ -1158,12 +1158,17 @@ function switchWeapon(i){
   showMsg(weapons[i].name);
 }
 function updateWeaponsHUD(){
-  const avail = weapons.map((w,i)=>i).filter(i=>weapons[i].cls==='nonpistol' && unlocked[i]);
-  document.querySelector('#weapons .wslot[data-w="1"]').classList.toggle('active', curW === 0);
+  const pistols = weapons.map((w,i)=>i).filter(i=>weapons[i].cls==='pistol' && unlocked[i]);
+  const nonpistols = weapons.map((w,i)=>i).filter(i=>weapons[i].cls==='nonpistol' && unlocked[i]);
+  const slot1 = document.querySelector('#weapons .wslot[data-w="1"]');
   const slot2 = document.querySelector('#weapons .wslot[data-w="2"]');
-  slot2.classList.toggle('active', curW !== 0);
-  slot2.classList.toggle('locked', avail.length === 0);
-  slot2.textContent = avail.length ? '2 ' + weapons[avail[0]].name : '2 —';
+  const curIsPistol = pistols.includes(curW), curIsNonpistol = nonpistols.includes(curW);
+  slot1.classList.toggle('active', curIsPistol);
+  slot1.classList.toggle('locked', pistols.length === 0);
+  slot1.textContent = pistols.length ? '1 ' + weapons[curIsPistol ? curW : pistols[0]].name : '1 —';
+  slot2.classList.toggle('active', curIsNonpistol);
+  slot2.classList.toggle('locked', nonpistols.length === 0);
+  slot2.textContent = nonpistols.length ? '2 ' + weapons[curIsNonpistol ? curW : nonpistols[0]].name : '2 —';
   document.getElementById('weapon-name').textContent = weapons[curW].name;
 }
 function cycleClass(cls){
