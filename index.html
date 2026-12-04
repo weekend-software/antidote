@@ -427,11 +427,95 @@ for(let i=0;i<SEG_COUNT;i++){
   const p = new THREE.PointLight(0xffe0b0, 0.16, 10, 2);
   p.position.set(mid.x, TUNNEL_H-0.5, mid.z); scene.add(p);
 }
-// finish line
-const finishMat = new THREE.MeshStandardMaterial({ color:0x0a2a12, emissive:0x2aff77, emissiveIntensity:1.4 });
+// finish — green stripe on the ground at the end of the tunnel
 const finishPos = pathPoint(TUNNEL_LEN - 1.5, 0);
-const finish = new THREE.Mesh(new THREE.BoxGeometry(TUNNEL_W, TUNNEL_H, 0.4), finishMat);
-finish.position.set(finishPos.x, TUNNEL_H/2, finishPos.z); finish.rotation.y = finishPos.h; scene.add(finish); worldMeshes.push(finish);
+const stripeMat = new THREE.MeshStandardMaterial({ color:0x0a2a12, emissive:0x2aff77, emissiveIntensity:1.6 });
+const stripe = new THREE.Mesh(new THREE.BoxGeometry(TUNNEL_W, 0.08, 1.2), stripeMat);
+stripe.position.set(finishPos.x, 0.05, finishPos.z); stripe.rotation.y = finishPos.h; scene.add(stripe);
+
+// ===== END STREET + HOSPITAL (beyond tunnel exit, blocked by invisible wall at the exit) =====
+const endHeading = headings[SEG_COUNT - 1];
+const endExit = pathPoint(TUNNEL_LEN, 0);
+const endGroup = new THREE.Group();
+endGroup.position.set(endExit.x, 0, endExit.z);
+endGroup.rotation.y = endHeading;
+scene.add(endGroup);
+// 12.5 m tunnel extension beyond the exit (invisible wall at s=TUNNEL_LEN)
+const endExtLen = 12.5;
+const endExtFloor = new THREE.Mesh(new THREE.PlaneGeometry(TUNNEL_W, endExtLen), concreteDark);
+endExtFloor.rotation.x = -Math.PI/2; endExtFloor.position.set(0, 0.0, -endExtLen/2); endExtFloor.receiveShadow = true; endGroup.add(endExtFloor);
+const endExtCeil = new THREE.Mesh(new THREE.BoxGeometry(TUNNEL_W, 0.12, endExtLen), concreteDark);
+endExtCeil.position.set(0, TUNNEL_H, -endExtLen/2); endGroup.add(endExtCeil);
+const endWallL = new THREE.Mesh(new THREE.BoxGeometry(0.35, TUNNEL_H, endExtLen), concreteDark);
+endWallL.position.set(-TUNNEL_W/2 - 0.175, TUNNEL_H/2, -endExtLen/2); endWallL.receiveShadow = true; endGroup.add(endWallL);
+const endWallR = new THREE.Mesh(new THREE.BoxGeometry(0.35, TUNNEL_H, endExtLen), concreteDark);
+endWallR.position.set(TUNNEL_W/2 + 0.175, TUNNEL_H/2, -endExtLen/2); endWallR.receiveShadow = true; endGroup.add(endWallR);
+const endLampStrip = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 1.4), new THREE.MeshStandardMaterial({ color:0x111111, emissive:0xffe9c0, emissiveIntensity:0.5 }));
+endLampStrip.position.set(0, TUNNEL_H - 0.1, -endExtLen/2); endGroup.add(endLampStrip);
+const endLampLight = new THREE.PointLight(0xffe0b0, 0.16, 10, 2);
+endLampLight.position.set(0, TUNNEL_H - 0.5, -endExtLen/2); endGroup.add(endLampLight);
+// night city street beyond the extension
+const endStreetGround = new THREE.Mesh(new THREE.PlaneGeometry(70, 46), new THREE.MeshStandardMaterial({ color:0x16181a, roughness:1 }));
+endStreetGround.rotation.x = -Math.PI/2; endStreetGround.position.set(0, -0.03, -endExtLen - 23); endStreetGround.receiveShadow = true; endGroup.add(endStreetGround);
+const endRoadMark = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 44), new THREE.MeshStandardMaterial({ color:0x3a3a30, roughness:0.9 }));
+endRoadMark.rotation.x = -Math.PI/2; endRoadMark.position.set(0, 0.0, -endExtLen - 23); endGroup.add(endRoadMark);
+const endBldMat = new THREE.MeshStandardMaterial({ color:0x0c0f14, roughness:0.9, metalness:0.1 });
+const endBldMat2 = new THREE.MeshStandardMaterial({ color:0x11141a, roughness:0.9, metalness:0.1 });
+const endWinMat = new THREE.MeshBasicMaterial({ color:0xffd98a });
+const endWinMat2 = new THREE.MeshBasicMaterial({ color:0x9fd4ff });
+const endBldSpots = [[-21, 8, 8, 14, 6], [-21, 20, 8, 20, 8], [-21, 32, 8, 12, 7],
+                     [21, 9, 8, 18, 6], [21, 21, 8, 13, 8], [21, 33, 8, 16, 7]];
+for(const [bx, bz, bw, bh, bd] of endBldSpots){
+  const zc = -endExtLen - 10 - bz;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), (bz % 2 === 0) ? endBldMat : endBldMat2);
+  b.position.set(bx, bh/2, zc); endGroup.add(b);
+  const frontX = bx + (bx < 0 ? bw/2 + 0.05 : -(bw/2 + 0.05));
+  const winRows = [2.4, 4.8, 7.2, 9.6, 12.0];
+  const winCols = [-bd/4, 0, bd/4];
+  for(let r=0; r<winRows.length; r++){
+    for(let c=0; c<winCols.length; c++){
+      const wy = winRows[r];
+      if(wy > bh - 1.6) continue;
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.3), (r+c)%2===0 ? endWinMat : endWinMat2);
+      w.rotation.y = bx < 0 ? Math.PI/2 : -Math.PI/2;
+      w.position.set(frontX, wy, zc + winCols[c]);
+      endGroup.add(w);
+    }
+  }
+}
+// far skyline
+for(let i=0;i<7;i++){
+  const h = 10 + (i%3)*7;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(7, h, 7), endBldMat);
+  b.position.set(-24 + i*8, h/2, -endExtLen - 42); endGroup.add(b);
+}
+// hospital — glowing entrance with green cross sign
+const hospGroup = new THREE.Group();
+const hospBldMat = new THREE.MeshStandardMaterial({ color:0x23262e, roughness:0.85, metalness:0.1 });
+const hosp = new THREE.Mesh(new THREE.BoxGeometry(22, 12, 9), hospBldMat);
+hosp.position.set(0, 6, 0); hospGroup.add(hosp);
+const hospCrossMat = new THREE.MeshStandardMaterial({ color:0x061a0d, emissive:0x2aff77, emissiveIntensity:2.2 });
+const hospCrossV = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.6, 0.3), hospCrossMat); hospCrossV.position.set(0, 14.1, 4.7); hospGroup.add(hospCrossV);
+const hospCrossH = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.2, 0.3), hospCrossMat); hospCrossH.position.set(0, 14.1, 4.7); hospGroup.add(hospCrossH);
+// red medical cross above the entrance
+const hospRedCrossMat = new THREE.MeshStandardMaterial({ color:0x1a0505, emissive:0xff2222, emissiveIntensity:2.4 });
+const hospRedCrossV = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.4, 0.25), hospRedCrossMat); hospRedCrossV.position.set(0, 5.6, 4.68); hospGroup.add(hospRedCrossV);
+const hospRedCrossH = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 0.25), hospRedCrossMat); hospRedCrossH.position.set(0, 5.6, 4.68); hospGroup.add(hospRedCrossH);
+const hospDoorFrame = new THREE.Mesh(new THREE.BoxGeometry(6.4, 4.8, 0.4), new THREE.MeshStandardMaterial({ color:0x101318, roughness:0.6 }));
+hospDoorFrame.position.set(0, 2.4, 4.6); hospGroup.add(hospDoorFrame);
+const hospDoor = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.0), new THREE.MeshBasicMaterial({ color:0xffe9c0 }));
+hospDoor.position.set(0, 2.1, 4.86); hospGroup.add(hospDoor);
+const hospWinMat = new THREE.MeshBasicMaterial({ color:0xffd98a });
+for(const wx of [-8.5, -6.0, 6.0, 8.5]){
+  for(const wy of [7.4, 9.9]){
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.6), hospWinMat);
+    w.position.set(wx, wy, 4.56); hospGroup.add(w);
+  }
+}
+const hospGlow = new THREE.PointLight(0x2aff77, 0.7, 22, 2);
+hospGlow.position.set(0, 4.5, 7); hospGroup.add(hospGlow);
+hospGroup.position.set(0, 0, -endExtLen - 20);
+endGroup.add(hospGroup);
 // ===== NIGHT STREET (behind the player, blocked by police barrier) =====
 const street = new THREE.Group();
 const streetGround = new THREE.Mesh(new THREE.PlaneGeometry(70, 46), new THREE.MeshStandardMaterial({ color:0x16181a, roughness:1 }));
@@ -1355,7 +1439,7 @@ function collide(px, pz){
   const half = TUNNEL_W/2 - 0.7;
   const coords = pathCoords(px, pz);
   const clampedLat = Math.max(-half, Math.min(half, coords.lat));
-  const clampedS = Math.max(0, Math.min(TUNNEL_LEN + 2, coords.s));
+  const clampedS = Math.max(0, Math.min(TUNNEL_LEN, coords.s));
   const p = pathPoint(clampedS, clampedLat);
   px = p.x; pz = p.z;
   // cars
