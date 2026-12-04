@@ -1908,19 +1908,36 @@ function animate(){
     }
     for(const agent of agents){
       const u = agent.userData;
-      if(u.dead) continue;
+      if(u.dead){
+        // fall over (simple fall animation)
+        if(u.fall == null || u.fall < 1){
+          u.fall = u.fall == null ? 0.0001 : u.fall + dt * 2.4;
+          const f = Math.min(1, u.fall);
+          agent.rotation.x = f * (Math.PI/2) * 0.95;
+          agent.position.y = f * 0.18;
+        }
+        continue;
+      }
       if(u.targetS == null) u.targetS = pathCoords(player.x, player.z).s + 5;
       const w = weapons[u.weaponIdx];
       if(u.reloadT > 0){
         u.reloadT -= dt;
         if(u.reloadT <= 0){ u.cur = w.mag; u.reloadT = 0; }
       }
-      // ---- movement (retreat during reload, advance toward targetS, else hold)
+      // nearest living zombie within weapon range
+      let best = null, bestD = Infinity;
+      for(const z of zombies){
+        if(z.visible && !z.userData.dead){
+          const d = Math.hypot(z.position.x - agent.position.x, z.position.z - agent.position.z);
+          if(d < u.range && d < bestD){ best = z; bestD = d; }
+        }
+      }
+      // ---- movement (retreat during reload only if enemies are close, advance toward targetS, else hold)
       const bc = pathCoords(agent.position.x, agent.position.z);
       const lateralTarget = u.side * 4.0;
       const newLat = bc.lat + (lateralTarget - bc.lat) * Math.min(1, dt * 2);
       let moved = false;
-      if(u.reloadT > 0){
+      if(u.reloadT > 0 && best){
         const newS = Math.max(2, bc.s - 3.6 * dt);
         const p = pathPoint(newS, newLat);
         agent.position.x = p.x; agent.position.z = p.z; moved = true;
@@ -1943,14 +1960,6 @@ function animate(){
         if(u.legL && u.legR){
           u.legL.rotation.x += (0 - u.legL.rotation.x) * Math.min(1, dt * 8);
           u.legR.rotation.x += (0 - u.legR.rotation.x) * Math.min(1, dt * 8);
-        }
-      }
-      // nearest living zombie within weapon range
-      let best = null, bestD = Infinity;
-      for(const z of zombies){
-        if(z.visible && !z.userData.dead){
-          const d = Math.hypot(z.position.x - agent.position.x, z.position.z - agent.position.z);
-          if(d < u.range && d < bestD){ best = z; bestD = d; }
         }
       }
       const aimYaw = best ? Math.atan2(-(best.position.x - agent.position.x), -(best.position.z - agent.position.z)) : bc.h;
@@ -2042,11 +2051,17 @@ function animate(){
       z.traverse(o=>{ if(o.isMesh && o.material && o.material.emissive){ o.material.emissive.setHex(0xaa2211); o.material.emissiveIntensity = 2.5; } });
       if(u.flash <= 0) z.traverse(o=>{ if(o.isMesh && o.material && o.material.emissive) o.material.emissiveIntensity = 0; });
     }
-    // boss patrol / chase logic
-    if(u.boss && !u.alerted){
-      const distToPlayer = Math.hypot(player.x - z.position.x, player.z - z.position.z);
-      if(distToPlayer < 26) u.alerted = true; // sees the player — hunt
+    // nearest opponent — player or alive friendly agent
+    let nearestX = player.x, nearestZ = player.z, nearestDist = Infinity, nearestAgent = null;
+    for(const ag of agents){
+      if(ag.userData.dead) continue;
+      const d = Math.hypot(ag.position.x - z.position.x, ag.position.z - z.position.z);
+      if(d < nearestDist){ nearestDist = d; nearestAgent = ag; nearestX = ag.position.x; nearestZ = ag.position.z; }
     }
+    const dPlayer = Math.hypot(player.x - z.position.x, player.z - z.position.z);
+    if(dPlayer < nearestDist){ nearestDist = dPlayer; nearestAgent = null; nearestX = player.x; nearestZ = player.z; }
+    // boss patrol / chase logic
+    if(u.boss && !u.alerted && nearestDist < 26) u.alerted = true; // sees an opponent — hunt
     if(u.boss && !u.alerted){
       // patrol side-to-side near the exit at 125% of a normal zombie's speed
       const patrolSpeed = 1.25;
@@ -2072,15 +2087,15 @@ function animate(){
       }
       continue;
     }
-    const dx = player.x - z.position.x;
-    const dz = player.z - z.position.z;
+    const dx = nearestX - z.position.x;
+    const dz = nearestZ - z.position.z;
     const dist = Math.hypot(dx, dz);
     u.phase += dt * (4 + u.speed*2);
-    const near = dist < 26 || u.bossSpawned; // boss-spawned zombies always hunt the player
+    const near = dist < 26 || u.bossSpawned; // boss-spawned zombies always hunt the nearest opponent
     if(near){
       z.rotation.y = Math.atan2(dx, dz);
       if(dist > 1.0){
-        // move toward the player — but never closer than 0.5 m
+        // move toward the nearest opponent — but never closer than 0.5 m
         const dirx = dx/dist, dirz = dz/dist;
         const spd = u.speed * (dist < 6 ? 1.45 : 1);
         z.position.x += dirx * spd * dt;
@@ -2094,11 +2109,18 @@ function animate(){
       }
       // attack
       if(dist < 1.7 && zombieAttackT <= 0){
-        health -= 9;
         zombieAttackT = 0.8;
         sfxShoot('de'); // thud
-        showMsg('Zombie attack!');
-        if(health <= 0){ health = 0; gameOverScreen(false); }
+        if(nearestAgent){
+          const au = nearestAgent.userData;
+          au.hp -= 9;
+          showMsg('Agent attacked!');
+          if(au.hp <= 0){ au.hp = 0; au.dead = true; showMsg('Agent down!'); }
+        } else {
+          health -= 9;
+          showMsg('Zombie attack!');
+          if(health <= 0){ health = 0; gameOverScreen(false); }
+        }
       }
     }
   }
