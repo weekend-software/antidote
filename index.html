@@ -1211,6 +1211,7 @@ window.addEventListener('resize', ()=>{
 });
 // ===== SHOOTING LOGIC =====
 let gameOver = false, started = false, won = false;
+let gameStartTime = null;
 const raycaster = new THREE.Raycaster();
 const muzzleFlash = { t: 0 };
 const msgEl = document.getElementById('msg');
@@ -1413,10 +1414,16 @@ function updateAmmoHUD(){
   el.textContent = a.cur + ' / ' + w.mag;
   el.classList.toggle('low', a.cur <= w.mag*0.25);
 }
+function formatElapsed(){
+  const t = gameStartTime ? (performance.now() - gameStartTime) / 1000 : 0;
+  const mm = String(Math.floor(t / 60)).padStart(2, '0');
+  const ss = String(Math.floor(t % 60)).padStart(2, '0');
+  return mm + ':' + ss;
+}
 function updateObjective(){
   const s = pathCoords(player.x, player.z).s;
   const d = Math.max(0, Math.round(TUNNEL_LEN - s));
-  document.getElementById('distance').textContent = d + ' m · zombies: ' + killed;
+  document.getElementById('distance').textContent = d + ' m · zombies: ' + killed + ' · ' + formatElapsed();
 }
 function showPause(){
   if(won || gameOver) return;
@@ -1445,7 +1452,7 @@ function gameOverScreen(win){
   ov.querySelector('h1').textContent = win ? 'YOU MADE IT OUT' : 'WASTED';
   const ovSub = ov.querySelector('.ov-sub');
   ovSub.style.display = '';
-  ovSub.textContent = win ? 'Tunnel cleared! · zombies killed: ' + killed : 'Zombies reached you · killed: ' + killed;
+  ovSub.textContent = (win ? 'Tunnel cleared! · ' : 'Zombies reached you · ') + 'zombies killed: ' + killed + ' · time: ' + formatElapsed();
   const ovCtrl2 = ov.querySelector('.ov-controls');
   if(ovCtrl2) ovCtrl2.style.display = 'none';
   document.getElementById('start-btn').textContent = win ? 'Play again' : 'Try again';
@@ -1497,6 +1504,7 @@ startBtn.addEventListener('click', ()=>{
     location.reload(); return;
   }
   started = true;
+  gameStartTime = performance.now();
   // stop menu audio and restart the game-session ambience
   stopMenuShots();
   stopAmbient();
