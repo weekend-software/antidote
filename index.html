@@ -774,29 +774,32 @@ const legVariants = [
   { w:0.25, h:0.92, color:0x453a2a }
 ];
 function pickVariant(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
-function makeZombie(x, z){
+function makeZombie(x, z, glowEyes = false){
   const g = new THREE.Group();
+  const inner = new THREE.Group();
+  inner.rotation.y = Math.PI; // model faces local +z (toward the player)
+  g.add(inner);
   const hv = pickVariant(headVariants), tv = pickVariant(torsoVariants), av = pickVariant(armVariants), lv = pickVariant(legVariants);
   const zSkin = new THREE.MeshStandardMaterial({ color:hv.skin, roughness:0.95 });
   const zShirt = new THREE.MeshStandardMaterial({ color:tv.color, roughness:1 });
   const zBody = new THREE.MeshStandardMaterial({ color:lv.color, roughness:1 });
   const zArm = new THREE.MeshStandardMaterial({ color:av.color, roughness:0.95 });
   const torso = new THREE.Mesh(new THREE.BoxGeometry(tv.w, tv.h, tv.d), zShirt);
-  torso.position.y = 1.28; torso.castShadow = true; g.add(torso);
+  torso.position.y = 1.28; torso.castShadow = true; inner.add(torso);
   const headY = 1.28 + tv.h/2 + hv.size*0.52 + 0.04;
   const head = new THREE.Mesh(new THREE.BoxGeometry(hv.size, hv.size, hv.size), zSkin);
-  head.position.y = headY; head.castShadow = true; g.add(head);
-  const eyeM = new THREE.MeshStandardMaterial({ color:0x000000, emissive:0xff2211, emissiveIntensity:1.6 });
+  head.position.y = headY; head.castShadow = true; inner.add(head);
+  const eyeM = new THREE.MeshStandardMaterial({ color:0x0a0303, emissive: glowEyes ? 0x3d0000 : 0x000000, emissiveIntensity: glowEyes ? 2.0 : 0 });
   [-0.25, 0.25].forEach(f=>{
     const eye = new THREE.Mesh(new THREE.BoxGeometry(hv.size*0.18, hv.size*0.12, 0.03), eyeM);
-    eye.position.set(f*hv.size, headY + hv.size*0.08, -(hv.size/2 + 0.02)); g.add(eye);
+    eye.position.set(f*hv.size, headY + hv.size*0.08, -(hv.size/2 + 0.02)); inner.add(eye);
   });
   const limbG = new THREE.BoxGeometry(av.w, av.h, av.w);
-  const armL = new THREE.Mesh(limbG, zArm); armL.position.set(-(tv.w/2 + av.w*0.55), 1.32, -0.1); armL.rotation.x = -0.7; g.add(armL);
-  const armR = armL.clone(); armR.position.x = (tv.w/2 + av.w*0.55); g.add(armR);
+  const armL = new THREE.Mesh(limbG, zArm); armL.position.set(-(tv.w/2 + av.w*0.55), 1.32, -0.1); armL.rotation.x = -0.7; inner.add(armL);
+  const armR = armL.clone(); armR.position.x = (tv.w/2 + av.w*0.55); inner.add(armR);
   const legG = new THREE.BoxGeometry(lv.w, lv.h, lv.w);
-  const legL = new THREE.Mesh(legG, zBody); legL.position.set(-(lv.w*0.8), 0.42, 0); g.add(legL);
-  const legR = legL.clone(); legR.position.x = (lv.w*0.8); g.add(legR);
+  const legL = new THREE.Mesh(legG, zBody); legL.position.set(-(lv.w*0.8), 0.42, 0); inner.add(legL);
+  const legR = legL.clone(); legR.position.x = (lv.w*0.8); inner.add(legR);
   g.position.set(x, 0, z);
   const hp = 8 + Math.random()*4;
   g.userData = { torso, head, armL, armR, legL, legR, hp, maxHp: hp, dead:false, fall:0, revived:false, willRevive:false, phase: Math.random()*Math.PI*2, speed: 0.9 + Math.random()*0.7, id: Math.random() };
@@ -814,7 +817,7 @@ for(let i=0; i<zombieCount; i++){
 }
 // final boss — bigger body
 function makeBigZombie(x, z){
-  const g = makeZombie(x, z);
+  const g = makeZombie(x, z, true);
   g.scale.set(1.5, 1.5, 1.5);
   g.userData.boss = true; g.userData.alerted = false;
   const bossHp = 22 * 5 * (0.8 + Math.random()*0.4); // +400% health
@@ -829,7 +832,7 @@ const weapons = [
   { name:'DESERT EAGLE .357', key:'1', cls:'pistol', mag:9, dmg:2.5*1.75, rof:430, spread:0.008, reload:2.0, kick:0.12, kind:'de', auto:false, tracer:0.8, tracerSize:0.02, pitch:900, slow:0, falls:[[4,1.0],[35,0.75]] },
   { name:'FN P90', key:'2', cls:'nonpistol', mag:50, dmg:1.5*0.75, rof:90/1.5, spread:0.035*0.5, reload:3.0*1.2, kick:0.05, kind:'p90', auto:true, tracer:0.4, tracerSize:0.022, pitch:330, slow:0.0, falls:[[4,1.0],[25,0.5]] },
   { name:'M4A1', key:'2', cls:'nonpistol', mag:30, dmg:1.5, rof:113, spread:0.015, reload:3.0, kick:0.06*0.75*0.75, kind:'rifle', auto:true, tracer:0.4, tracerSize:0.022, pitch:380, slow:0.10, falls:[[35,1.0],[100,0.5]] },
-  { name:'MG', key:'2', cls:'nonpistol', mag:200, dmg:1, rof:90, spread:0.035, reload:10.0, kick:0.045, kind:'mg', auto:true, tracer:0.4, tracerSize:0.022, pitch:230, slow:0.25, falls:[[4,1.0],[35,0.75]] },
+  { name:'M249 SAW', key:'2', cls:'nonpistol', mag:200, dmg:1, rof:90, spread:0.035, reload:10.0, kick:0.045, kind:'mg', auto:true, tracer:0.4, tracerSize:0.022, pitch:230, slow:0.25, falls:[[4,1.0],[35,0.75]] },
   { name:'M1 Benelli', key:'2', cls:'nonpistol', mag:6, dmg:5, rof:1100, spread:0.10, reload:6.0, kick:0.24, kind:'shotgun', auto:false, tracer:1.0, tracerSize:0.05, pellets:6, pitch:560, slow:0.10, falls:[[4,2.0],[25,0.5],[35,0.0]] }
 ];
 let unlocked = weapons.map(w=>w.cls==='pistol'); // pistol with you
@@ -947,16 +950,49 @@ function buildGun(idx){
     box(10.76, 2.75, -0.07, 10.8, 2.9, 0.07, new THREE.MeshBasicMaterial({ color:0x44ff44 }));
     gun.rotation.y = Math.PI/2;   // +x (forward) -> -z (camera forward)
     gun.scale.set(0.055, 0.055, 0.055);
-  } else if(idx===3){ // MG — the biggest
-
+  } else if(idx===3){ // M249 SAW — rebuilt from reference block coordinates (units ~mm, scale 0.05)
+    const gunmetal = new THREE.MeshStandardMaterial({ color:0x121314, roughness:0.5, metalness:0.6 });
+    const polymer = new THREE.MeshStandardMaterial({ color:0x101112, roughness:0.85, metalness:0.05 });
+    const magMat = new THREE.MeshStandardMaterial({ color:0x3a4a2a, roughness:0.85, metalness:0.05 }); // dark olive box magazine
+    const sightMat = new THREE.MeshStandardMaterial({ color:0x141414, roughness:0.7, metalness:0.0 });
     gun = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.15,0.22,1.15), gunMats.metal); body.position.z=-0.52; gun.add(body);
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.7,10), gunMats.metal); barrel.rotation.x=Math.PI/2; barrel.position.set(0.05,0.03,-1.28); gun.add(barrel);
-    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.26), new THREE.MeshStandardMaterial({ color:0x4a5230, roughness:0.85 })); mag.position.set(0,-0.31,-0.52); gun.add(mag);
-    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.11,0.26,0.13), gunMats.wood); grip.position.set(0,-0.22,-0.06); grip.rotation.x=0.4; gun.add(grip);
-    const stock = new THREE.Mesh(new THREE.BoxGeometry(0.11,0.2,0.38), new THREE.MeshStandardMaterial({ color:0x0d0d0d, roughness:0.7, metalness:0.3 })); stock.position.set(0,-0.04,0.24); gun.add(stock);
-    const sight = new THREE.Mesh(new THREE.BoxGeometry(0.04,0.08,0.09), gunMats.metal); sight.position.set(0,0.16,-0.5); gun.add(sight);
-    const greenDot = new THREE.Mesh(new THREE.BoxGeometry(0.012,0.012,0.012), new THREE.MeshBasicMaterial({ color:0x44ff44 })); greenDot.position.set(0,0.205,-0.5); gun.add(greenDot);
+    const box = (x0,y0,z0,x1,y1,z1,mat)=>{
+      const m = new THREE.Mesh(new THREE.BoxGeometry(x1-x0, y1-y0, z1-z0), mat);
+      m.position.set((x0+x1)/2, (y0+y1)/2, (z0+z1)/2);
+      gun.add(m); return m;
+    };
+    const prism = (top0, top1, bot0, bot1, zHalf, mat)=>{
+      const shape = new THREE.Shape();
+      shape.moveTo(top0.x, top0.y); shape.lineTo(top1.x, top1.y);
+      shape.lineTo(bot1.x, bot1.y); shape.lineTo(bot0.x, bot0.y); shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: zHalf*2, bevelEnabled: false });
+      geo.translate(0, 0, -zHalf);
+      const m = new THREE.Mesh(geo, mat); gun.add(m); return m;
+    };
+    // Main Receiver & Feed Tray Cover
+    box(-5.0, -0.6, -1.0, 4.5, 2.2, 1.0, gunmetal);
+    // Perforated Heat Shield & Handguard
+    box(4.5, -0.4, -0.95, 11.5, 1.9, 0.95, polymer);
+    // Heavy Barrel & Flash Suppressor
+    box(11.5, 0.6, -0.35, 16.8, 1.3, 0.35, gunmetal);
+    // Gas Cylinder & Folding Bipod (Stowed)
+    box(4.5, -1.1, -0.75, 12.5, -0.4, 0.75, gunmetal);
+    // 200-Round Block Box Magazine (centered & 50% wider)
+    box(0.2, -4.6, -2.4, 3.8, -0.4, 2.4, magMat);
+    // Skeletonized / Para Buttstock
+    box(-14.0, -1.8, -0.75, -5.0, 1.8, 0.75, polymer);
+    // Pistol Grip (12° Backward Angle)
+    prism({x:-4.6,y:-0.6}, {x:-2.4,y:-0.6}, {x:-5.4,y:-4.3}, {x:-3.2,y:-4.3}, 0.7, polymer);
+    // Trigger Guard
+    box(-2.4, -1.6, -0.4, -0.2, -0.6, 0.4, gunmetal);
+    // Rear Leaf Iron Sight
+    box(-4.4, 2.2, -0.5, -3.2, 3.2, 0.5, sightMat);
+    // Front Protected Iron Sight Post
+    box(12.2, 1.3, -0.25, 13.2, 3.3, 0.25, sightMat);
+    // Front Sight Green Aiming Dot (user-facing)
+    box(12.16, 2.85, -0.07, 12.2, 3.0, 0.07, new THREE.MeshBasicMaterial({ color:0x44ff44 }));
+    gun.rotation.y = Math.PI/2;   // +x (forward) -> -z (camera forward)
+    gun.scale.set(0.05, 0.05, 0.05);
   } else if(idx===4){ // M1 Benelli — rebuilt from reference block coordinates (units ~mm, scale 0.055)
     const gunmetal = new THREE.MeshStandardMaterial({ color:0x1c1f22, roughness:0.42, metalness:0.72 });
     const darkBlue = new THREE.MeshStandardMaterial({ color:0x1b2f5e, roughness:0.6, metalness:0.25 });
