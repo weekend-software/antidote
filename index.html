@@ -2258,7 +2258,7 @@ function activateArmoryWeapon(i){
   m.position.x -= center.x; m.position.y -= center.y; m.position.z -= center.z;
   const maxDim = Math.max(size.x, size.y, size.z);
   const target = 1.35; // normalized model size
-  const s = target / maxDim;
+  const s = target / maxDim * (weapons[i].cls === 'pistol' ? 1 / 1.4 : 1); // pistols zoom out 40%
   m.scale.multiplyScalar(s); // multiply into the model's baked scale, not overwrite it
   armoryModel = new THREE.Group();
   armoryModel.add(m);
