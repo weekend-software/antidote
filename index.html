@@ -2673,15 +2673,12 @@ function animate(){
       const aliveSpawned = zombies.filter(z => z.userData.bossSpawned && !z.userData.dead).length;
       if(aliveSpawned < cap){
         const spawnCount = Math.min(3, cap - aliveSpawned);
-        // spawn beyond the finish line, on the street past the exit
-        const endH = headingAt(TUNNEL_LEN - 1);
-        const endP = pathPoint(TUNNEL_LEN, 0);
+        // spawn inside the tunnel, near the exit
         for(let n = 0; n < spawnCount; n++){
+          const s = TUNNEL_LEN - 6 - Math.random()*6;
           const lat = (Math.random()*2-1) * (TUNNEL_W/2 - 2.4);
-          const extra = 4 + Math.random()*6; // 4-10 m beyond the finish
-          const ex = endP.x - Math.sin(endH) * extra + Math.cos(endH) * lat;
-          const ez = endP.z - Math.cos(endH) * extra - Math.sin(endH) * lat;
-          const nz = makeZombie(ex, ez);
+          const p = pathPoint(s, lat);
+          const nz = makeZombie(p.x, p.z);
           nz.userData.bossSpawned = true;
         }
       }
@@ -2798,6 +2795,13 @@ function animate(){
         const spd = u.speed * (dist < 6 ? 1.45 : 1) * (oneLeg ? 1.3 : 1);
         z.position.x += dirx * spd * dt;
         z.position.z += dirz * spd * dt;
+        // keep the zombie inside the tunnel walls
+        const zc = pathCoords(z.position.x, z.position.z);
+        const halfZ = TUNNEL_W/2 - 0.9;
+        const clampedLat = Math.max(-halfZ, Math.min(halfZ, zc.lat));
+        const clampedS = Math.max(1, Math.min(TUNNEL_LEN - 1, zc.s));
+        const cp = pathPoint(clampedS, clampedLat);
+        z.position.x = cp.x; z.position.z = cp.z;
         // step animation
         if(u.legL) u.legL.rotation.x = Math.sin(u.phase)*(oneLeg ? 0.9 : 0.55);
         if(u.legR) u.legR.rotation.x = -Math.sin(u.phase)*(oneLeg ? 0.9 : 0.55);
