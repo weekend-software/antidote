@@ -873,16 +873,19 @@ function makeZombie(x, z, glowEyes = false){
     eyeMeshes.push(eye);
   });
   head.userData.isHead = true;
-  eyeMeshes.forEach(e=> e.userData.isHead = true);
+  head.userData.part = 'head';
+  eyeMeshes.forEach(e=>{ e.userData.isHead = true; e.userData.part = 'head'; });
   const limbG = new THREE.BoxGeometry(av.w, av.h, av.w);
   const armL = new THREE.Mesh(limbG, zArm); armL.position.set(-(tv.w/2 + av.w*0.55), 1.32, -0.1); armL.rotation.x = -0.7; inner.add(armL);
-  const armR = armL.clone(); armR.position.x = (tv.w/2 + av.w*0.55); inner.add(armR);
+  armL.userData.part = 'armL';
+  const armR = armL.clone(); armR.position.x = (tv.w/2 + av.w*0.55); armR.userData.part = 'armR'; inner.add(armR);
   const legG = new THREE.BoxGeometry(lv.w, lv.h, lv.w);
   const legL = new THREE.Mesh(legG, zBody); legL.position.set(-(lv.w*0.8), 0.42, 0); inner.add(legL);
-  const legR = legL.clone(); legR.position.x = (lv.w*0.8); inner.add(legR);
+  legL.userData.part = 'legL';
+  const legR = legL.clone(); legR.position.x = (lv.w*0.8); legR.userData.part = 'legR'; inner.add(legR);
   g.position.set(x, 0, z);
   const hp = 8 + Math.random()*4;
-  g.userData = { torso, head, armL, armR, legL, legR, hp, maxHp: hp, dead:false, fall:0, revived:false, willRevive:false, phase: Math.random()*Math.PI*2, speed: 0.9 * (1 + Math.random() * 0.2), id: Math.random() };
+  g.userData = { torso, head, eyes: eyeMeshes, armL, armR, legL, legR, hp, maxHp: hp, dead:false, fall:0, revived:false, willRevive:false, phase: Math.random()*Math.PI*2, speed: 0.9 * (1 + Math.random() * 0.2), id: Math.random() };
   g.traverse(o=>{ if(o.isMesh) o.userData.zombie = g; });
   scene.add(g);
   zombies.push(g);
@@ -1333,6 +1336,7 @@ function agentShoot(agent, target, dist){
     const hit = hits[0];
     const zombie = hit.object.userData.zombie;
     if(zombie && !zombie.userData.dead){
+      rollPartTear(zombie, hit.object.userData.part);
       damageZombie(zombie, w.dmg * distanceFactor(w, dist), false);
       spawnBlood(hit.point, 1);
     }
@@ -1641,6 +1645,7 @@ function fire(){
           }
         } else {
           const isHeadshot = !!hit.object.userData.isHead;
+          rollPartTear(zombie, hit.object.userData.part);
           damageZombie(zombie, w.dmg * factor * (isHeadshot ? 3 : 1), isHeadshot); // +200% damage on head
           if(!bloodSpawned){ spawnBlood(hit.point, isHeadshot ? 2 : 1); bloodSpawned = true; } // +100% blood on head
         }
@@ -1679,6 +1684,60 @@ function distanceFactor(w, dist){
     if(dist <= d1) return v0 + (v1 - v0) * (dist - d0) / (d1 - d0);
   }
   return k[k.length-1][1];
+}
+const looseParts = [];
+function clearZombieRefs(mesh){
+  mesh.userData.zombie = undefined;
+  mesh.traverse(o=>{ if(o.isMesh) o.userData.zombie = undefined; });
+}
+function detachZombiePart(zombie, part){
+  const u = zombie.userData;
+  const mesh = part === 'head' ? u.head : u[part];
+  if(!mesh) return;
+  if(part === 'head' && u.eyes){
+    for(const eye of u.eyes) u.head.attach(eye);
+    u.eyes = null;
+  }
+  scene.attach(mesh); // keep world transform
+  clearZombieRefs(mesh);
+  // small horizontal drift — ricochet off the body
+  const dirA = Math.random()*Math.PI*2;
+  looseParts.push({ mesh, vx: Math.sin(dirA)*(0.8+Math.random()*1.6), vz: Math.cos(dirA)*(0.8+Math.random()*1.6), vy: 2.2+Math.random()*1.2, spin: new THREE.Vector3((Math.random()-0.5)*6, (Math.random()-0.5)*6, (Math.random()-0.5)*6), landed:false });
+  if(part === 'head') u.head = null;
+  else u[part] = null;
+}
+function rollPartTear(zombie, hitPart){
+  if(!hitPart) return;
+  const u = zombie.userData;
+  if(u.boss || u.dead) return;
+  if(Math.random() >= 0.05) return;
+  if(hitPart === 'head'){ if(u.head) detachZombiePart(zombie, 'head'); }
+  else if(hitPart === 'armL' || hitPart === 'armR' || hitPart === 'legL' || hitPart === 'legR'){
+    if(u[hitPart]) detachZombiePart(zombie, hitPart);
+  }
+}
+function updateLooseParts(dt){
+  for(let i=looseParts.length-1; i>=0; i--){
+    const lp = looseParts[i];
+    if(lp.landed){
+      lp.life = (lp.life || 0) + dt;
+      if(lp.life > 30){
+        lp.mesh.position.y -= dt * 0.35; // sink like dead zombies
+        if(lp.mesh.position.y < -2.4){ scene.remove(lp.mesh); looseParts.splice(i, 1); }
+      }
+      continue;
+    }
+    lp.vy -= 9.8 * dt;
+    lp.mesh.position.x += lp.vx * dt;
+    lp.mesh.position.z += lp.vz * dt;
+    lp.mesh.position.y += lp.vy * dt;
+    lp.mesh.rotation.x += lp.spin.x * dt; lp.mesh.rotation.y += lp.spin.y * dt; lp.mesh.rotation.z += lp.spin.z * dt;
+    if(lp.mesh.position.y <= 0.1){
+      lp.mesh.position.y = 0.1;
+      lp.landed = true; lp.life = 0;
+      lp.mesh.rotation.x = Math.round(lp.mesh.rotation.x / (Math.PI/2)) * (Math.PI/2);
+    }
+  }
 }
 function damageZombie(z, dmg, isHeadshot = false){
   z.userData.hp -= dmg;
@@ -2128,10 +2187,10 @@ function animate(){
         // lying on the floor — twitch limbs for 10 seconds (only if this zombie will revive)
         if(u.willRevive && !u.revived){
           const t = u.deadTime;
-          u.armL.rotation.x = -0.4 + Math.sin(t*7.3)*0.55;
-          u.armR.rotation.x = -0.4 + Math.sin(t*5.1 + 2.1)*0.55;
-          u.legL.rotation.x = Math.sin(t*6.1 + 1.0)*0.55;
-          u.legR.rotation.x = Math.sin(t*4.7 + 3.4)*0.55;
+          if(u.armL) u.armL.rotation.x = -0.4 + Math.sin(t*7.3)*0.55;
+          if(u.armR) u.armR.rotation.x = -0.4 + Math.sin(t*5.1 + 2.1)*0.55;
+          if(u.legL) u.legL.rotation.x = Math.sin(t*6.1 + 1.0)*0.55;
+          if(u.legR) u.legR.rotation.x = Math.sin(t*4.7 + 3.4)*0.55;
         }
         if(u.deadTime > 10){
           if(u.willRevive && !u.revived){
@@ -2190,10 +2249,10 @@ function animate(){
         const p = pathPoint(bc.s, lat + step);
         z.position.x = p.x; z.position.z = p.z;
         z.rotation.y = p.h;
-        u.legL.rotation.x = Math.sin(u.phase)*0.55;
-        u.legR.rotation.x = -Math.sin(u.phase)*0.55;
-        u.armL.rotation.x = -0.7 + Math.sin(u.phase)*0.18;
-        u.armR.rotation.x = -0.7 - Math.sin(u.phase)*0.18;
+        if(u.legL) u.legL.rotation.x = Math.sin(u.phase)*0.55;
+        if(u.legR) u.legR.rotation.x = -Math.sin(u.phase)*0.55;
+        if(u.armL) u.armL.rotation.x = -0.7 + Math.sin(u.phase)*0.18;
+        if(u.armR) u.armR.rotation.x = -0.7 - Math.sin(u.phase)*0.18;
         z.position.y = Math.abs(Math.sin(u.phase))*0.05;
       } else {
         // reached the target — pick a new one
@@ -2216,10 +2275,10 @@ function animate(){
         z.position.x += dirx * spd * dt;
         z.position.z += dirz * spd * dt;
         // step animation
-        u.legL.rotation.x = Math.sin(u.phase)*0.55;
-        u.legR.rotation.x = -Math.sin(u.phase)*0.55;
-        u.armL.rotation.x = -0.7 + Math.sin(u.phase)*0.18;
-        u.armR.rotation.x = -0.7 - Math.sin(u.phase)*0.18;
+        if(u.legL) u.legL.rotation.x = Math.sin(u.phase)*0.55;
+        if(u.legR) u.legR.rotation.x = -Math.sin(u.phase)*0.55;
+        if(u.armL) u.armL.rotation.x = -0.7 + Math.sin(u.phase)*0.18;
+        if(u.armR) u.armR.rotation.x = -0.7 - Math.sin(u.phase)*0.18;
         z.position.y = Math.abs(Math.sin(u.phase))*0.06;
       }
       // attack
@@ -2261,21 +2320,22 @@ function animate(){
         }
         z.rotation.y = u.wanderDir;
         z.position.y = Math.abs(Math.sin(u.phase))*0.04;
-        u.legL.rotation.x = Math.sin(u.phase)*0.4;
-        u.legR.rotation.x = -Math.sin(u.phase)*0.4;
-        u.armL.rotation.x = -0.7 + Math.sin(u.phase)*0.14;
-        u.armR.rotation.x = -0.7 - Math.sin(u.phase)*0.14;
+        if(u.legL) u.legL.rotation.x = Math.sin(u.phase)*0.4;
+        if(u.legR) u.legR.rotation.x = -Math.sin(u.phase)*0.4;
+        if(u.armL) u.armL.rotation.x = -0.7 + Math.sin(u.phase)*0.14;
+        if(u.armR) u.armR.rotation.x = -0.7 - Math.sin(u.phase)*0.14;
       } else {
         // standing still — gentle idle sway
         z.position.y = 0;
-        u.armL.rotation.x += (-0.7 - u.armL.rotation.x) * Math.min(1, dt * 6);
-        u.armR.rotation.x += (-0.7 - u.armR.rotation.x) * Math.min(1, dt * 6);
-        u.legL.rotation.x += (0 - u.legL.rotation.x) * Math.min(1, dt * 6);
-        u.legR.rotation.x += (0 - u.legR.rotation.x) * Math.min(1, dt * 6);
+        if(u.armL) u.armL.rotation.x += (-0.7 - u.armL.rotation.x) * Math.min(1, dt * 6);
+        if(u.armR) u.armR.rotation.x += (-0.7 - u.armR.rotation.x) * Math.min(1, dt * 6);
+        if(u.legL) u.legL.rotation.x += (0 - u.legL.rotation.x) * Math.min(1, dt * 6);
+        if(u.legR) u.legR.rotation.x += (0 - u.legR.rotation.x) * Math.min(1, dt * 6);
       }
     }
   }
   zombieAttackT -= dt;
+  updateLooseParts(dt);
   // ---- tracers
   for(let i=tracers.length-1; i>=0; i--){
     const tr = tracers[i];
