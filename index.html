@@ -1591,6 +1591,8 @@ function missingObjectives(){
 }
 updateObjectivesHUD();
 let gameStartTime = null;
+let pauseStartTime = null; // timestamp at pause start (null = running)
+let pausedTotal = 0; // total seconds paused so far
 const raycaster = new THREE.Raycaster();
 const muzzleFlash = { t: 0 };
 const msgEl = document.getElementById('msg');
@@ -1918,7 +1920,10 @@ function updateAmmoHUD(){
   updateWeaponBlocks();
 }
 function formatElapsed(){
-  const t = gameStartTime ? (performance.now() - gameStartTime) / 1000 : 0;
+  let t = gameStartTime ? (performance.now() - gameStartTime) / 1000 : 0;
+  t -= pausedTotal;
+  if(pauseStartTime != null) t -= (performance.now() - pauseStartTime) / 1000;
+  t = Math.max(0, t);
   const mm = String(Math.floor(t / 60)).padStart(2, '0');
   const ss = String(Math.floor(t % 60)).padStart(2, '0');
   return mm + ':' + ss;
@@ -1930,6 +1935,7 @@ function updateObjective(){
 }
 function showPause(){
   if(won || gameOver) return;
+  if(pauseStartTime == null) pauseStartTime = performance.now();
   document.getElementById('overlay').classList.remove('hidden');
   document.getElementById('overlay').querySelector('h1').textContent = 'PAUSED';
   const ovIntroP = document.getElementById('overlay').querySelector('.ov-intro');
@@ -2011,8 +2017,14 @@ startBtn.addEventListener('click', ()=>{
     // restart
     location.reload(); return;
   }
-  started = true;
-  gameStartTime = performance.now();
+  if(pauseStartTime != null){
+    pausedTotal += (performance.now() - pauseStartTime) / 1000;
+    pauseStartTime = null;
+  }
+  if(!started || gameOver){
+    started = true;
+    gameStartTime = performance.now();
+  }
   // stop menu audio and restart the game-session ambience
   stopMenuShots();
   stopAmbient();
