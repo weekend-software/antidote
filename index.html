@@ -1064,7 +1064,7 @@ function makeAgent(x, z, headType){
   const legR = legL.clone(); legR.position.x = 0.18; inner.add(legR);
   g.position.set(x, 0, z);
   g.rotation.y = 0; // face tunnel forward (toward the exit, -z)
-  g.userData = { agent: true, hp: 200, maxHp: 200, dmg: 0.5, headType, dead: false, colorSet: 'dark', phase: Math.random()*Math.PI*2, legL, legR, armL, armR, fireFlash: 0 };
+  g.userData = { agent: true, hp: 200, maxHp: 200, dmg: 0.5, headType, dead: false, colorSet: 'dark', phase: Math.random()*Math.PI*2, legL, legR, armL, armR, fireFlash: 0, hitFlash: 0 };
   scene.add(g);
   agents.push(g);
   return g;
@@ -2765,6 +2765,7 @@ function animate(){
         if(nearestAgent){
           const au = nearestAgent.userData;
           au.hp -= 9;
+          au.hitFlash = 1.0;
           showMsg('Agent attacked!');
           if(au.hp <= 0){ au.hp = 0; au.dead = true; showMsg('Agent down!'); }
         } else {
@@ -2987,33 +2988,46 @@ function animate(){
   headRenderer.render(headScene, headCamera);
   for(const fh of friendHeads){
     const st = fh.state;
-    if(fh.agent.userData.moving) st.bob += dt * 8.5; else st.bob *= 0.94;
-    fh.group.position.y = Math.sin(st.bob) * 0.07;
-    fh.group.rotation.z = Math.sin(st.bob * 0.5) * 0.045;
-    const agentFiring = fh.agent.userData.fireFlash > 0;
-    fh.agent.userData.fireFlash = Math.max(0, fh.agent.userData.fireFlash - dt);
-    const wantSquint = agentFiring ? 0.32 : 1.0;
-    st.squint += (wantSquint - st.squint) * Math.min(1, dt * 14);
-    st.eyeScaleT += (st.squint - st.eyeScaleT) * Math.min(1, dt * 20);
-    for(const e of fh.eyes) e.scale.y = st.eyeScaleT;
-    st.turnT -= dt;
-    if(st.turnT <= 0 && !agentFiring){
-      st.targetTurn = (Math.random()*2-1) * 0.45;
-      st.turnT = 1.6 + Math.random() * 2.8;
-      st.holdT = 0.5 + Math.random() * 0.9;
-    }
-    if(st.holdT > 0){
-      st.holdT -= dt;
-      fh.group.rotation.y += (st.targetTurn - fh.group.rotation.y) * Math.min(1, dt * 7);
-    } else {
+    const u = fh.agent.userData;
+    if(u.dead){
+      // dead agent — freeze all animations, red portrait
+      u.fireFlash = 0;
+      u.hitFlash = 0;
+      fh.group.position.y *= 0.9;
+      fh.group.rotation.z *= 0.9;
       fh.group.rotation.y += (0 - fh.group.rotation.y) * Math.min(1, dt * 5);
+      st.squint = 1.0; st.eyeScaleT = 1.0;
+      for(const e of fh.eyes) e.scale.y = st.eyeScaleT;
+    } else {
+      if(u.moving) st.bob += dt * 8.5; else st.bob *= 0.94;
+      fh.group.position.y = Math.sin(st.bob) * 0.07;
+      fh.group.rotation.z = Math.sin(st.bob * 0.5) * 0.045;
+      const agentFiring = u.fireFlash > 0;
+      u.fireFlash = Math.max(0, u.fireFlash - dt);
+      const wantSquint = agentFiring ? 0.32 : 1.0;
+      st.squint += (wantSquint - st.squint) * Math.min(1, dt * 14);
+      st.eyeScaleT += (st.squint - st.eyeScaleT) * Math.min(1, dt * 20);
+      for(const e of fh.eyes) e.scale.y = st.eyeScaleT;
+      st.turnT -= dt;
+      if(st.turnT <= 0 && !agentFiring){
+        st.targetTurn = (Math.random()*2-1) * 0.45;
+        st.turnT = 1.6 + Math.random() * 2.8;
+        st.holdT = 0.5 + Math.random() * 0.9;
+      }
+      if(st.holdT > 0){
+        st.holdT -= dt;
+        fh.group.rotation.y += (st.targetTurn - fh.group.rotation.y) * Math.min(1, dt * 7);
+      } else {
+        fh.group.rotation.y += (0 - fh.group.rotation.y) * Math.min(1, dt * 5);
+      }
+      u.hitFlash = Math.max(0, u.hitFlash - dt * 1.6);
     }
     fh.renderer.render(fh.scene, fh.camera);
     const bloodEl = document.querySelector('#portrait-row .friend-head[data-agent="' + fh.idx + '"] .friend-blood');
-    if(bloodEl) bloodEl.style.opacity = fh.agent.userData.dead ? 0.95 : 0;
+    if(bloodEl) bloodEl.style.opacity = u.dead ? 0.95 : Math.min(0.85, u.hitFlash);
     const fillEl = document.querySelector('#portrait-row .friend-head[data-agent="' + fh.idx + '"] .friend-healthbar-fill');
     if(fillEl){
-      const hpPct = Math.max(0, fh.agent.userData.hp / fh.agent.userData.maxHp * 100);
+      const hpPct = Math.max(0, u.hp / u.maxHp * 100);
       fillEl.style.width = hpPct + '%';
       fillEl.style.background = 'linear-gradient(90deg,#a01818,#e04848)';
     }
