@@ -1153,6 +1153,7 @@ if(DEV){
   unlocked = weapons.map(()=>true);
   pickupMeshes.forEach(pk=>{ pk.taken = true; scene.remove(pk.group); });
   document.getElementById('tick-weapon').style.display = 'none'; // dev mode — no weapon pickup
+  document.getElementById('tick-bag').style.display = 'none'; // dev mode — bag already with player
 }
 const weaponPreviewUrls = [];
 const blockShowing = { '1': -1, '2': -1 };
