@@ -478,7 +478,7 @@ for(let i=0;i<SEG_COUNT;i++){
 }
 // finish — green stripe on the ground at the end of the tunnel
 const finishPos = pathPoint(TUNNEL_LEN - 1.5, 0);
-const stripeMat = new THREE.MeshStandardMaterial({ color:0x0a2a12, emissive:0x2aff77, emissiveIntensity:1.6 });
+const stripeMat = new THREE.MeshStandardMaterial({ color:0x0a2a12, emissive:0x2aff77, emissiveIntensity:0.32 });
 const stripe = new THREE.Mesh(new THREE.BoxGeometry(TUNNEL_W, 0.08, 1.2), stripeMat);
 stripe.position.set(finishPos.x, 0.05, finishPos.z); stripe.rotation.y = finishPos.h; scene.add(stripe);
 
