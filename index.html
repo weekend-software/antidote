@@ -2600,14 +2600,19 @@ function animate(){
         u.reloadT -= dt;
         if(u.reloadT <= 0){ u.cur = w.perShell ? Math.min(u.cur + 1, w.mag) : w.mag; u.reloadT = 0; }
       }
-      // nearest living zombie within weapon range
-      let best = null, bestD = Infinity;
+      // nearest living zombie within weapon range; headless ones get low priority
+      let best = null, bestD = Infinity, bestHeadless = null, bestHeadlessD = Infinity;
       for(const z of zombies){
         if(z.visible && !z.userData.dead){
           const d = Math.hypot(z.position.x - agent.position.x, z.position.z - agent.position.z);
-          if(d < u.range && d < bestD){ best = z; bestD = d; }
+          if(d < u.range){
+            if(z.userData.head === null){
+              if(d < bestHeadlessD){ bestHeadless = z; bestHeadlessD = d; }
+            } else if(d < bestD){ best = z; bestD = d; }
+          }
         }
       }
+      if(!best && bestHeadless){ best = bestHeadless; bestD = bestHeadlessD; }
       // ---- movement (retreat during reload only if enemies are close, advance toward targetS, else hold)
       const bc = pathCoords(agent.position.x, agent.position.z);
       const lateralTarget = u.side * 4.0;
