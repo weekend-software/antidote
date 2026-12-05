@@ -1677,6 +1677,9 @@ document.addEventListener('pointerlockchange', ()=>{
   locked = document.pointerLockElement === renderer.domElement;
   if(!locked && !gameOver && started) showPause();
 });
+document.addEventListener('mousedown', ()=>{
+  if(started && !locked && !gameOver && !armoryOpen) renderer.domElement.requestPointerLock();
+});
 document.addEventListener('mousemove', e=>{
   if(!locked) return;
   yaw -= e.movementX * 0.0022;
@@ -2353,6 +2356,19 @@ const armoryCloseBtn = document.getElementById('armory-close');
 if(armoryBtn) armoryBtn.addEventListener('click', ()=>openArmory());
 if(armoryCloseBtn) armoryCloseBtn.addEventListener('click', ()=>closeArmory());
 if(location.search.includes('armory')) openArmory();
+if(DEV){
+  // dev mode — skip the start screen entirely, jump straight into the game
+  started = true;
+  gameStartTime = performance.now();
+  stopMenuShots();
+  stopAmbient();
+  startAmbient();
+  hudEl.style.display = 'block';
+  document.getElementById('head-box').style.display = 'flex';
+  document.querySelectorAll('.friend-head').forEach(el => el.style.display = 'flex');
+  document.getElementById('overlay').classList.remove('start-mode');
+  hideOverlay();
+}
 startBtn.addEventListener('click', ()=>{
   audioInit();
   if(gameOver && won !== undefined && (gameOver)){
