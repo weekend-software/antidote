@@ -1136,13 +1136,13 @@ for(let i = 0; i < 2; i++) friendHeads.push(makeFriendHead(agents[i], i));
 
 // ===== WEAPONS =====
 const weapons = [
-  { name:'Desert Eagle .357', key:'1', cls:'pistol', dot:'#44ff44', mag:9, dmg:3, rof:430, spread:0.008, reload:2.0, kick:0.12, kind:'de', auto:false, tracer:0.8, tracerSize:0.03, pitch:900, slow:0, falls:[[4,1.0],[35,0.75],[100,0.25]] },
+  { name:'Desert Eagle .357', key:'1', cls:'pistol', dot:'#44ff44', mag:9, dmg:3, rof:280, spread:0.008, reload:2.0, kick:0.12, kind:'de', auto:false, tracer:0.8, tracerSize:0.03, pitch:900, slow:0, falls:[[4,1.0],[35,0.75],[100,0.25]] },
   { name:'FN P90', key:'2', cls:'nonpistol', dot:'#ff2a2a', mag:50, dmg:1, rof:60, spread:0.0175, reload:3.6, kick:0.05, kind:'p90', auto:true, tracer:0.4, tracerSize:0.025, pitch:330, slow:0.0, falls:[[4,1.0],[25,0.5],[100,0.25]] },
   { name:'M4A1', key:'2', cls:'nonpistol', dot:'#44ff44', mag:30, dmg:1.5, rof:110, spread:0.015, reload:3.0, kick:0.034, kind:'rifle', auto:true, tracer:0.4, tracerSize:0.025, pitch:380, slow:0.10, falls:[[35,1.0],[100,0.5]] },
   { name:'M249 SAW', key:'2', cls:'nonpistol', dot:'#44ff44', mag:200, dmg:1.2, rof:90, spread:0.035, reload:10.0, kick:0.045, kind:'mg', auto:true, tracer:0.4, tracerSize:0.025, pitch:230, slow:0.25, falls:[[4,1.0],[35,0.75],[100,0.5]] },
   { name:'Benelli M1 Tactical', key:'2', cls:'nonpistol', dot:'#f0f8ec', mag:7, dmg:5, rof:1100, spread:0.10, reload:1.0, perShell:true, kick:0.24, kind:'shotgun', auto:false, tracer:1.0, tracerSize:0.05, pellets:6, pitch:560, slow:0.10, falls:[[4,2.0],[25,0.5],[35,0.0]] },
   { name:'Saiga 12K', key:'2', cls:'nonpistol', dot:'#e0ffff', mag:8, dmg:4.5, rof:500, spread:0.10, reload:4.8, perShell:false, kick:0.24, kind:'shotgun', auto:true, tracer:1.0, tracerSize:0.05, pellets:6, pitch:560, slow:0.15, falls:[[4,2.0],[25,0.5],[50,0.0]] },
-  { name:'Desert Eagle .50 AE', key:'1', cls:'pistol', dot:'#44ff44', mag:7, dmg:3.5, rof:430, spread:0.008, reload:2.0, kick:0.14, kind:'de', auto:false, tracer:0.8, tracerSize:0.04, pitch:800, slow:0, falls:[[4,1.0],[35,0.85],[100,0.35]] }
+  { name:'Desert Eagle .50 AE', key:'1', cls:'pistol', dot:'#44ff44', mag:7, dmg:3.5, rof:280, spread:0.008, reload:2.0, kick:0.14, kind:'de', auto:false, tracer:0.8, tracerSize:0.04, pitch:800, slow:0, falls:[[4,1.0],[35,0.85],[100,0.35]] }
 ];
 let unlocked = weapons.map(w=>w.cls==='pistol'); // pistol with you
 let curW = 0;
