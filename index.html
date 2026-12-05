@@ -1677,8 +1677,8 @@ document.addEventListener('pointerlockchange', ()=>{
   locked = document.pointerLockElement === renderer.domElement;
   if(!locked && !gameOver && started) showPause();
 });
-document.addEventListener('mousedown', ()=>{
-  if(started && !locked && !gameOver && !armoryOpen) renderer.domElement.requestPointerLock();
+document.addEventListener('mousedown', e=>{
+  if(started && !locked && !gameOver && !armoryOpen && e.target === renderer.domElement) renderer.domElement.requestPointerLock();
 });
 document.addEventListener('mousemove', e=>{
   if(!locked) return;
@@ -2343,7 +2343,17 @@ function updateArmoryFrame(dt){
   document.addEventListener('pointerup', e=>{ armoryDragging = false; });
   window.addEventListener('resize', ()=>{ if(armoryOpen) sizeArmoryCanvas(); });
   document.addEventListener('keydown', e=>{
-    if(e.code === 'Escape' && armoryOpen) closeArmory();
+    if(e.code === 'Escape' && armoryOpen){ closeArmory(); return; }
+    if(e.code === 'Escape'){
+      if(pauseStartTime != null){
+        pausedTotal += (performance.now() - pauseStartTime) / 1000;
+        pauseStartTime = null;
+        hideOverlay();
+        renderer.domElement.requestPointerLock();
+      } else if(started && !gameOver){
+        showPause();
+      }
+    }
   });
 })();
 
