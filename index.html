@@ -1307,47 +1307,46 @@ function buildWeaponModel(idx){
       geo.translate(0, 0, -zHalf);
       const m = new THREE.Mesh(geo, mat); gun.add(m); return m;
     };
-    // receiver + dust cover (JSON positions, widened to real gun width)
-    box(-0.13, -0.03, -0.025, 0.13, 0.03, 0.025, gunmetal);
-    box(-0.125, 0.03, -0.023, 0.125, 0.055, 0.023, dark);
-    // stock (one continuous profile ending at the buttpad)
-    prism({x:-0.125,y:0.025}, {x:-0.56,y:0.0}, {x:-0.56,y:-0.105}, {x:-0.125,y:-0.03}, 0.021, polymer);
-    box(-0.585, -0.115, -0.024, -0.555, 0.012, 0.024, dark); // buttpad
-    // pistol grip (angled backward, attached to the receiver bottom)
-    prism({x:-0.10,y:-0.03}, {x:-0.06,y:-0.03}, {x:-0.105,y:-0.17}, {x:-0.145,y:-0.17}, 0.019, polymer);
-    // trigger guard
-    box(-0.115, -0.10, -0.018, 0.055, -0.075, 0.018, gunmetal);
+    // receiver + dust cover (JSON positions, widened to real gun width) — touching
+    box(-0.13, -0.03, -0.028, 0.13, 0.03, 0.028, gunmetal);
+    box(-0.125, 0.03, -0.025, 0.125, 0.057, 0.025, dark);
+    // stock (one continuous profile, attached to the receiver spine)
+    prism({x:-0.13,y:0.03}, {x:-0.58,y:0.02}, {x:-0.58,y:-0.10}, {x:-0.13,y:-0.03}, 0.023, polymer);
+    box(-0.585, -0.105, -0.025, -0.555, 0.022, 0.025, dark); // buttpad
+    // pistol grip (angled backward, top face attached to the receiver bottom)
+    prism({x:-0.10,y:-0.03}, {x:-0.06,y:-0.03}, {x:-0.105,y:-0.175}, {x:-0.148,y:-0.175}, 0.021, polymer);
+    // trigger guard, attached under the receiver
+    box(-0.105, -0.075, -0.018, 0.04, -0.03, 0.018, gunmetal);
     // magazine well, attached to the receiver bottom
-    box(0.035, -0.09, -0.03, 0.125, -0.03, 0.03, dark);
-    // AK-style banana magazine — one continuous extruded profile (forward-curving)
+    box(0.035, -0.095, -0.030, 0.125, -0.03, 0.030, dark);
+    // AK-style banana magazine — one continuous extruded profile, attached to the well
     const magShape = new THREE.Shape();
-    magShape.moveTo(0.055, -0.09);
-    magShape.lineTo(0.120, -0.09);
-    magShape.lineTo(0.145, -0.18);
-    magShape.lineTo(0.160, -0.27);
-    magShape.lineTo(0.170, -0.35);
-    magShape.lineTo(0.100, -0.35);
-    magShape.lineTo(0.085, -0.27);
-    magShape.lineTo(0.070, -0.18);
+    magShape.moveTo(0.055, -0.095);
+    magShape.lineTo(0.125, -0.095);
+    magShape.lineTo(0.150, -0.180);
+    magShape.lineTo(0.168, -0.275);
+    magShape.lineTo(0.180, -0.360);
+    magShape.lineTo(0.105, -0.360);
+    magShape.lineTo(0.088, -0.275);
+    magShape.lineTo(0.070, -0.180);
     magShape.closePath();
-    const magGeo = new THREE.ExtrudeGeometry(magShape, { depth: 0.044, bevelEnabled: false });
-    magGeo.translate(0, 0, -0.022);
+    const magGeo = new THREE.ExtrudeGeometry(magShape, { depth: 0.050, bevelEnabled: false });
+    magGeo.translate(0, 0, -0.025);
     gun.add(new THREE.Mesh(magGeo, dark));
-    box(0.092, -0.368, -0.024, 0.185, -0.342, 0.024, polymer); // baseplate
-    // handguard, gas tube cover (attached to the receiver front)
-    box(0.125, -0.0375, -0.025, 0.42, 0.0175, 0.025, polymer);
-    box(0.15, 0.0275, -0.019, 0.41, 0.0525, 0.019, dark);
-    // barrel + muzzle (JSON positions)
-    box(0.41, -0.001, -0.015, 0.63, 0.021, 0.015, steel);
-    box(0.63, -0.003, -0.017, 0.81, 0.023, 0.017, gunmetal);
+    box(0.098, -0.378, -0.027, 0.190, -0.350, 0.027, polymer); // baseplate
+    // barrel cover (handguard + gas tube cover) — elongated forward, attached to the receiver front
+    box(0.125, -0.035, -0.028, 0.5705, 0.0175, 0.028, polymer);
+    box(0.125, 0.0175, -0.022, 0.5705, 0.045, 0.022, dark);
+    // barrel — single-size tube, protruding from the cover
+    box(0.40, 0.0, -0.013, 0.78, 0.022, 0.013, steel);
     // rear sight (on the dust cover)
-    box(0.125, 0.055, -0.015, 0.155, 0.075, 0.015, sightMat);
-    // front sight post (attached to the muzzle/barrel top)
-    box(0.665, 0.021, -0.008, 0.695, 0.08, 0.008, sightMat);
-    // white phosphor dot on the rear face of the front post (visible to the player)
-    box(0.659, 0.066, -0.004, 0.665, 0.072, 0.004, new THREE.MeshBasicMaterial({ color:0xe0ffff }));
+    box(0.125, 0.057, -0.015, 0.155, 0.075, 0.015, sightMat);
+    // small front sight at the end of the barrel cover
+    box(0.545, 0.045, -0.007, 0.5705, 0.068, 0.007, sightMat);
+    // white phosphor dot on the rear face of the front sight
+    box(0.5375, 0.058, -0.004, 0.545, 0.064, 0.004, new THREE.MeshBasicMaterial({ color:0xe0ffff }));
     // charging handle on the right side
-    box(0.09, 0.005, 0.025, 0.12, 0.02, 0.038, steel);
+    box(0.09, 0.0, 0.025, 0.12, 0.015, 0.038, steel);
     gun.rotation.y = Math.PI/2;   // +x (forward) -> -z (camera forward)
     gun.scale.set(1.1, 1.1, 1.1);
   }
