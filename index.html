@@ -2265,7 +2265,7 @@ function animate(){
     const dz = nearestZ - z.position.z;
     const dist = Math.hypot(dx, dz);
     u.phase += dt * (4 + u.speed*2);
-    const near = dist < 52 || u.bossSpawned; // boss-spawned zombies always hunt the nearest opponent
+    const near = (dist < 52 || u.bossSpawned) && !!u.head; // headless zombies only patrol passively
     if(near){
       z.rotation.y = Math.atan2(dx, dz);
       if(dist > 1.0){
