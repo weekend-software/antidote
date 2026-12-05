@@ -1335,31 +1335,38 @@ function agentShoot(agent, target, dist){
   u.fireFlash = 0.28;
   const origin = new THREE.Vector3(agent.position.x, 1.5, agent.position.z);
   const dir = new THREE.Vector3(target.position.x - origin.x, 0, target.position.z - origin.z).normalize();
-  // little spread around the target
-  dir.x += (Math.random()-0.5)*2*w.spread;
-  dir.z += (Math.random()-0.5)*2*w.spread;
   // floating aim error: +-1 degree
   dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), (Math.random()-0.5) * 2 * Math.PI/180);
   dir.normalize();
-  raycaster.set(origin, dir); raycaster.far = 90;
+  const pelletRight = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+  const pelletUp = new THREE.Vector3().crossVectors(pelletRight, dir).normalize();
+  const pellets = w.pellets || 1;
   const livingTargets = [];
   for(const z of zombies){
     if(z.visible && !z.userData.dead) z.traverse(o=>{ if(o.isMesh) livingTargets.push(o); });
   }
-  const hits = raycaster.intersectObjects(livingTargets, false);
-  if(hits.length){
-    const hit = hits[0];
-    const zombie = hit.object.userData.zombie;
-    if(zombie && !zombie.userData.dead){
-      rollPartTear(zombie, hit.object.userData.part);
-      damageZombie(zombie, w.dmg * distanceFactor(w, dist), false);
-      spawnBlood(hit.point, 1);
+  let bloodSpawned = false;
+  for(let pi=0; pi<pellets; pi++){
+    // pellet spread — only lateral on the horizontal plane
+    const spreadX = (Math.random()-0.5) * 2 * w.spread;
+    const spreadY = (Math.random()-0.5) * 2 * w.spread * 0.3;
+    const d = dir.clone().addScaledVector(pelletRight, spreadX).addScaledVector(pelletUp, spreadY).normalize();
+    raycaster.set(origin, d); raycaster.far = 90;
+    const hits = raycaster.intersectObjects(livingTargets, false);
+    if(hits.length){
+      const hit = hits[0];
+      const zombie = hit.object.userData.zombie;
+      if(zombie && !zombie.userData.dead){
+        rollPartTear(zombie, hit.object.userData.part);
+        damageZombie(zombie, w.dmg * distanceFactor(w, hit.distance), false);
+        if(!bloodSpawned){ spawnBlood(hit.point, 1); bloodSpawned = true; }
+      }
     }
-  }
-  if(Math.random() < (w.tracer ?? 0.5)){
-    const len = Math.max(0.3, (hits.length ? hits[0].distance : 42) - 1.2 + 4);
-    const from = origin.clone().addScaledVector(dir, 1.2);
-    spawnTracer(from, dir, len, w.tracerSize);
+    if(Math.random() < (w.tracer ?? 0.5)){
+      const len = Math.max(0.3, (hits.length ? hits[0].distance : 42) - 1.2 + 4);
+      const from = origin.clone().addScaledVector(d, 1.2);
+      spawnTracer(from, d, len, w.tracerSize);
+    }
   }
   // shell casing — like the player, from the gun tip
   const tip = agent.children[0].localToWorld(new THREE.Vector3(0.34, 1.40, -1.15)); // inner group: gun tip local anchor
