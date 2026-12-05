@@ -1313,7 +1313,7 @@ for(const agent of agents){
   const w = weapons[idx];
   u.weaponIdx = idx;
   u.cur = w.mag; u.reloadT = 0; u.lastShot = 0;
-  u.range = Math.min(w.falls[w.falls.length-1][0], 40);
+  u.range = w.kind === 'shotgun' ? 10 : Math.min(w.falls[w.falls.length-1][0], 40); // shotgun = close-range only
   u.side = agent.position.x < 0 ? -1 : 1; // left agent — left side, right agent — right side
   u.targetS = null; // set lazily on first move command / frame
   u.gun = buildWeaponModel(idx);
