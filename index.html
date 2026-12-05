@@ -32,6 +32,12 @@
   .wslot { padding:6px 10px; border:1px solid #3a4a34; background:rgba(10,20,10,.6); font-size:12px; letter-spacing:1px; color:#7da06b; }
   .wslot.locked { opacity:0.38; border-style:dashed; }
   .wslot.active { border-color:#d8ffb0; color:#eaffd0; background:rgba(60,90,40,.5); box-shadow:0 0 10px rgba(150,255,120,.25); }
+  #objectives { position:absolute; top:14px; right:24px; display:flex; flex-direction:column; gap:7px; text-shadow:0 0 6px #000; }
+  .obj { display:flex; align-items:center; justify-content:flex-end; gap:8px; font-size:12px; letter-spacing:2px; color:#7d8f78; text-transform:uppercase; }
+  .obj-box { width:16px; height:16px; border:1px solid #55704a; background:rgba(10,20,10,.7); display:inline-flex; align-items:center; justify-content:center; }
+  .obj.done { color:#e8f5dd; }
+  .obj.done .obj-box { background:#2a6a3a; border-color:#66ff88; box-shadow:0 0 8px rgba(120,255,140,.4); }
+  .obj.done .obj-box::after { content:'✓'; font-size:12px; color:#eaffea; }
   #msg { position:absolute; top:70px; left:50%; transform:translateX(-50%); font-size:15px; letter-spacing:2px; color:#ffe9b0; text-shadow:0 0 6px #000; opacity:0; transition:opacity .3s; }
   #overlay { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(ellipse at center, rgba(10,20,10,.55) 0%, rgba(0,0,0,.92) 100%); text-align:center; color:#cfe3c0; }
   #overlay.hidden { display:none; }
@@ -99,6 +105,11 @@
   <div id="hud-top">
     <div id="objective">Reach the exit — survive the tunnel</div>
     <div id="distance">1000 m</div>
+  </div>
+  <div id="objectives">
+    <div class="obj" id="obj-bag"><span class="obj-box"></span><span>Get medical bag</span></div>
+    <div class="obj" id="obj-boss"><span class="obj-box"></span><span>Eliminate boss</span></div>
+    <div class="obj" id="obj-deliver"><span class="obj-box"></span><span>Deliver antidote</span></div>
   </div>
   <div id="msg"></div>
   <div id="healthbar-wrap">
@@ -1516,6 +1527,23 @@ window.addEventListener('resize', ()=>{
 });
 // ===== SHOOTING LOGIC =====
 let gameOver = false, started = false, won = false;
+const objectives = { bag: !!DEV, boss: false, deliver: false };
+let objectiveHintT = 0;
+function updateObjectivesHUD(){
+  for(const k of ['bag','boss','deliver']){
+    const el = document.getElementById('obj-' + k);
+    if(el) el.classList.toggle('done', !!objectives[k]);
+  }
+}
+function objectivesComplete(){ return objectives.bag && objectives.boss && objectives.deliver; }
+function missingObjectives(){
+  const m = [];
+  if(!objectives.bag) m.push('MEDICAL BAG');
+  if(!objectives.boss) m.push('BOSS');
+  if(!objectives.deliver) m.push('DELIVER ANTIDOTE');
+  return m.join(' · ');
+}
+updateObjectivesHUD();
 let gameStartTime = null;
 const raycaster = new THREE.Raycaster();
 const muzzleFlash = { t: 0 };
@@ -1660,7 +1688,12 @@ function damageZombie(z, dmg, isHeadshot = false){
     z.userData.dead = true; z.userData.fall = 0.0001; z.userData.deadTime = 0;
     z.userData.willRevive = isHeadshot ? false : (!z.userData.boss && !z.userData.revived && Math.random() < 0.4);
     killed++;
-    showMsg('Zombie killed · ' + killed);
+    if(z.userData.boss){
+      objectives.boss = true; updateObjectivesHUD();
+      showMsg('BOSS DOWN');
+    } else {
+      showMsg('Zombie killed · ' + killed);
+    }
     updateObjective();
   }
 }
@@ -1832,7 +1865,7 @@ function collide(px, pz){
   const half = TUNNEL_W/2 - 0.7;
   const coords = pathCoords(px, pz);
   const clampedLat = Math.max(-half, Math.min(half, coords.lat));
-  const clampedS = Math.max(0, Math.min(TUNNEL_LEN, coords.s));
+  const clampedS = Math.max(0, Math.min(objectivesComplete() ? TUNNEL_LEN : TUNNEL_LEN - 2.2, coords.s));
   const p = pathPoint(clampedS, clampedLat);
   px = p.x; pz = p.z;
   // cars
@@ -2325,6 +2358,9 @@ function animate(){
       scene.remove(pk.group);
       if(pk.type === 'bag'){
         bagGroup.visible = true;
+        if(!objectives.bag){
+          objectives.bag = true; updateObjectivesHUD();
+        }
         showMsg('FOUND: MEDICAL BAG');
       } else if(pk.weaponIdx != null){
         unlockWeapon(pk.weaponIdx);
@@ -2333,8 +2369,17 @@ function animate(){
   }
   // ---- finish
   if(pathCoords(player.x, player.z).s >= TUNNEL_LEN - 2.2 && !won){
-    won = true; gameOverScreen(true);
+    if(objectives.bag && !objectives.deliver){
+      objectives.deliver = true; updateObjectivesHUD();
+    }
+    if(objectivesComplete()){
+      won = true; gameOverScreen(true);
+    } else if(objectiveHintT <= 0){
+      showMsg('NOT COMPLETE — ' + missingObjectives());
+      objectiveHintT = 3;
+    }
   }
+  if(objectiveHintT > 0) objectiveHintT -= dt;
   // ---- blood on face
   const bloodEl = document.getElementById('head-blood');
   if(bloodEl) bloodEl.style.opacity = Math.min(0.85, (100 - health) / 100 * 0.95);
