@@ -1166,6 +1166,13 @@ function buildWeaponModel(idx){
     const silver = new THREE.MeshStandardMaterial({ color:0x9a9e9a, roughness:0.3, metalness:0.5 });
     const wetAsphalt = new THREE.MeshStandardMaterial({ color:0x1e2022, roughness:0.35, metalness:0.1 });
     const sightMat = new THREE.MeshStandardMaterial({ color:0x141414, roughness:0.7, metalness:0.0 });
+    // .357: receiver and lower frame go matte (wet asphalt) — metallic stays only on the barrel
+    // .50 AE: baseplate and trigger guard go metallic — barrel stays metallic, 10% lighter
+    const slideMat = (idx === 0) ? wetAsphalt : silver;
+    const dustMat = (idx === 0) ? wetAsphalt : silver;
+    const barrelMat = (idx === 6) ? new THREE.MeshStandardMaterial({ color:0xA9AEA9, roughness:0.3, metalness:0.5 }) : silver;
+    const baseplateMat = (idx === 6) ? silver : wetAsphalt;
+    const guardMat = (idx === 6) ? silver : wetAsphalt;
     gun = new THREE.Group();
     const box = (x0,y0,z0,x1,y1,z1,mat)=>{
       const m = new THREE.Mesh(new THREE.BoxGeometry(x1-x0, y1-y0, z1-z0), mat);
@@ -1181,21 +1188,21 @@ function buildWeaponModel(idx){
       const m = new THREE.Mesh(geo, mat); gun.add(m); return m;
     };
     // Fixed Barrel Assembly
-    box(1, 0.5, -0.7, 9, 2.2, 0.7, silver);
+    box(1, 0.5, -0.7, 9, 2.2, 0.7, barrelMat);
     // Front Iron Sight Post
     box(8.2, 2.2, -0.15, 8.9, 2.8, 0.15, sightMat);
     // Front Sight Aiming Dot (user-facing, on rear face of post)
     box(8.16, 2.45, -0.07, 8.2, 2.6, 0.07, new THREE.MeshBasicMaterial({ color:0x44ff44 }));
     // Reciprocating Rear Slide
-    box(-4.5, 0.5, -0.85, 1, 2.2, 0.85, silver);
+    box(-4.5, 0.5, -0.85, 1, 2.2, 0.85, slideMat);
     // Lower Frame / Dust Cover
-    box(-4.5, -0.8, -0.9, 8.5, 0.5, 0.9, silver);
+    box(-4.5, -0.8, -0.9, 8.5, 0.5, 0.9, dustMat);
     // Pistol Grip (12° backward angle)
     prism({x:-4.15,y:-0.8}, {x:-1.0,y:-0.8}, {x:-5.15,y:-5.5}, {x:-2.0,y:-5.5}, 0.9, wetAsphalt);
     // Magazine Baseplate
-    prism({x:-5.35,y:-5.5}, {x:-1.8,y:-5.5}, {x:-5.5,y:-6.2}, {x:-1.95,y:-6.2}, 0.95, wetAsphalt);
+    prism({x:-5.35,y:-5.5}, {x:-1.8,y:-5.5}, {x:-5.5,y:-6.2}, {x:-1.95,y:-6.2}, 0.95, baseplateMat);
     // Trigger Guard
-    box(-1, -2.2, -0.45, 1.8, -0.8, 0.45, wetAsphalt);
+    box(-1, -2.2, -0.45, 1.8, -0.8, 0.45, guardMat);
     gun.rotation.y = Math.PI/2;   // +x (forward) -> -z (camera forward)
     gun.scale.set(0.05, 0.05, 0.05);
   } else if(idx===1){ // FN P90 — black, red-dot sight (shotgun kept in code, replaced for now)
