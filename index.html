@@ -2631,7 +2631,12 @@ function animate(){
       }
       if(u.muzzleLight && u.muzzleLight.intensity > 0) u.muzzleLight.intensity = Math.max(0, u.muzzleLight.intensity - dt * 38);
       const aimYaw = best ? Math.atan2(-(best.position.x - agent.position.x), -(best.position.z - agent.position.z)) : bc.h;
-      agent.rotation.y += (aimYaw - agent.rotation.y) * Math.min(1, dt * 10);
+      let yawDiff = aimYaw - agent.rotation.y;
+      yawDiff = Math.atan2(Math.sin(yawDiff), Math.cos(yawDiff));
+      const absDiff = Math.abs(yawDiff);
+      // быстрая смена цели внутри поля зрения, долгий разворот при большом угле
+      const yawRate = absDiff < 0.5 ? 9 : (absDiff < 1.5 ? 4.5 : 1.8);
+      agent.rotation.y += yawDiff * Math.min(1, dt * yawRate);
       if(u.gun) u.gun.rotation.x += ((u.reloadT > 0 ? Math.PI/6 : 0) - u.gun.rotation.x) * Math.min(1, dt * 8);
       if(best && u.reloadT <= 0 && u.cur > 0){
         const nowMs = performance.now();
