@@ -2100,17 +2100,8 @@ function gameOverScreen(win){
 }
 // ===== MENU AUDIO (ambient, sirens, bursts) =====
 let menuAudioStarted = false;
-function startMenuAudio(){
-  if(menuAudioStarted) return;
-  audioInit(); // ambient + sirens
-  if(AC && AC.state === 'suspended'){ AC.resume(); }
-  if(!AC || AC.state !== 'running'){
-    // browser blocked audio until a gesture — retry then
-    document.addEventListener('pointerdown', startMenuAudio, { once:true });
-    document.addEventListener('keydown', startMenuAudio, { once:true });
-    return;
-  }
-  menuAudioStarted = true;
+function scheduleMenuShots(){
+  if(started || menuShotTimer === 'off' || menuShotTimer != null) return;
   const t0 = performance.now();
   const burst = ()=>{
     if(started || menuShotTimer === 'off') return;
@@ -2122,6 +2113,20 @@ function startMenuAudio(){
     menuShotTimer = setTimeout(burst, 2200 + Math.random()*2500);
   };
   menuShotTimer = setTimeout(burst, 1500);
+}
+function startMenuAudio(){
+  if(!menuAudioStarted){
+    audioInit(); // ambient + sirens
+    if(AC && AC.state === 'suspended'){ AC.resume(); }
+    if(!AC || AC.state !== 'running'){
+      // browser blocked audio until a gesture — retry then
+      document.addEventListener('pointerdown', startMenuAudio, { once:true });
+      document.addEventListener('keydown', startMenuAudio, { once:true });
+      return;
+    }
+    menuAudioStarted = true;
+  }
+  scheduleMenuShots();
 }
 let menuShotTimer = null;
 function stopMenuShots(){
@@ -2286,6 +2291,10 @@ function openArmory(){
   armoryOpen = true;
   document.getElementById('armory').style.display = 'flex';
   document.getElementById('armory-btn').style.display = 'none';
+  if(!started){ // start-screen sounds off while the depot is open
+    stopMenuShots();
+    stopAmbient();
+  }
   if(!armoryRenderer) buildArmoryScene();
   sizeArmoryCanvas();
   activateArmoryWeapon(armorySelected);
@@ -2294,6 +2303,11 @@ function closeArmory(){
   armoryOpen = false;
   document.getElementById('armory').style.display = 'none';
   document.getElementById('armory-btn').style.display = '';
+  if(!started){ // back to the start screen — resume its sounds
+    if(AC) startAmbient();
+    menuShotTimer = null;
+    scheduleMenuShots();
+  }
 }
 function updateArmoryFrame(dt){
   if(!armoryModel) return;
