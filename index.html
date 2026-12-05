@@ -390,7 +390,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050608);
 scene.fog = new THREE.Fog(0x050608, 18, 110);
 const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 300);
-camera.position.set(0, 1.65, 0);
+camera.position.set(0, 1.65 * 1.1, 0);
 const renderer = new THREE.WebGLRenderer({ antialias:true });
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -1523,8 +1523,9 @@ const keys = {};
 let yaw = 0, pitch = 0;
 let locked = false;
 let health = 100;
-const player = { x: 0, y: 1.65, z: 2, speed: 4.6, vx:0, vz:0, moving:false, jumpY:0, jumpV:0 };
-const JUMP_H = 1.65 * 0.25; // 25% of player model height
+const PLAYER_EYE_H = 1.65 * 1.1; // eyes at 10% higher than the head baseline (~1.82 m)
+const player = { x: 0, y: PLAYER_EYE_H, z: 2, speed: 4.6, vx:0, vz:0, moving:false, jumpY:0, jumpV:0 };
+const JUMP_H = PLAYER_EYE_H * 0.25; // 25% of the player model height
 const JUMP_G = 20;
 function tryJump(){
   if(!started || gameOver) return;
@@ -2135,7 +2136,7 @@ function animate(){
   if(player.moving) gunBob += dt * 9; else gunBob *= 0.92;
   const bobY = Math.sin(gunBob) * 0.035;
   const bobX = Math.cos(gunBob*0.5) * 0.025;
-  camera.position.set(player.x + bobX*Math.cos(yaw), 1.65 + bobY + player.jumpY, player.z + bobX*Math.sin(yaw));
+  camera.position.set(player.x + bobX*Math.cos(yaw), PLAYER_EYE_H + bobY + player.jumpY, player.z + bobX*Math.sin(yaw));
   camera.rotation.order = 'YXZ';
   camera.rotation.y = yaw; camera.rotation.x = pitch;
   // respirator sounds
