@@ -34,14 +34,16 @@
   #healthbar-label { font-size:12px; letter-spacing:2px; margin-bottom:4px; color:#e0a0a0; text-shadow:0 0 4px #000; }
   #healthbar { height:16px; background:#2a0d0d; border:1px solid #5a2020; box-shadow:0 0 8px #000; }
   #healthbar-fill { height:100%; width:100%; background:linear-gradient(90deg,#a01818,#e04848); transition:width .15s; }
-  #weapon-panel { position:absolute; bottom:24px; right:24px; text-align:right; text-shadow:0 0 6px #000; }
-  #weapon-name { font-size:18px; letter-spacing:2px; color:#ffe9b0; }
-  #ammo { font-size:34px; font-weight:bold; color:#fff; margin-top:2px; }
-  #ammo.low { color:#ff6a5a; }
-  #weapons { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); display:flex; gap:8px; }
-  .wslot { padding:6px 10px; border:1px solid #3a4a34; background:rgba(10,20,10,.6); font-size:12px; letter-spacing:1px; color:#7da06b; }
-  .wslot.locked { opacity:0.38; border-style:dashed; }
-  .wslot.active { border-color:#d8ffb0; color:#eaffd0; background:rgba(60,90,40,.5); box-shadow:0 0 10px rgba(150,255,120,.25); }
+  #weapon-blocks { position:absolute; right:24px; bottom:24px; display:flex; flex-direction:column; gap:8px; }
+  .wblock { position:relative; width:190px; min-height:96px; background:rgba(28,34,28,0.2); border:1px solid #2e332f; padding:8px 9px 10px; text-align:left; transition:background .2s, border-color .2s, box-shadow .2s; }
+  .wblock.active { background:rgba(60,100,40,0.2); border-color:#d8ffb0; box-shadow:0 0 14px rgba(150,255,120,.4); }
+  .wblock.locked { background:rgba(22,26,22,0.2); border-color:#24282a; }
+  .wblock.locked > * { visibility:hidden; }
+  .wblock-name { font-size:10px; letter-spacing:1.5px; color:#e8f5dd; text-transform:uppercase; text-shadow:0 0 4px #000; }
+  .wblock.active .wblock-name { color:#f2ffd8; }
+  .wblock-key { position:absolute; left:8px; bottom:8px; display:inline-block; font-size:10px; font-weight:bold; line-height:1.5; padding:0 6px; border:1px solid #55704a; border-bottom-width:3px; border-radius:4px; background:linear-gradient(to bottom, #31402a, #1c2418); color:#e6f4da; box-shadow:0 1px 0 rgba(0,0,0,.6); }
+  .wblock-img { display:block; width:100%; height:56px; object-fit:contain; margin:4px 0 2px; }
+  .wblock-ammo { font-size:14px; font-weight:bold; color:#fff; text-align:right; text-shadow:0 0 4px #000; }
   #msg { position:absolute; top:70px; left:50%; transform:translateX(-50%); font-size:15px; letter-spacing:2px; color:#ffe9b0; text-shadow:0 0 6px #000; opacity:0; transition:opacity .3s; }
   #overlay { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(ellipse at center, rgba(10,20,10,.55) 0%, rgba(0,0,0,.92) 100%); text-align:center; color:#cfe3c0; }
   #overlay.hidden { display:none; }
@@ -74,15 +76,15 @@
   #death-overlay { position:fixed; inset:0; z-index:18; pointer-events:none; opacity:0; transition:opacity 1.4s;
     background:radial-gradient(ellipse at center, rgba(90,0,0,.55) 0%, rgba(40,0,0,.85) 60%, rgba(10,0,0,.97) 100%); }
   #death-overlay.show { opacity:1; }
-  #head-box { position:fixed; top:14px; left:14px; width:150px; height:150px; z-index:6; pointer-events:none;
+  #portrait-row { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); display:flex; align-items:flex-end; gap:18px; z-index:6; pointer-events:none; }
+  #head-box { position:static; width:150px; height:150px; z-index:6; pointer-events:none;
     background:radial-gradient(circle at 50% 45%, #151818 0%, #070808 75%);
     border:1px solid #2a332a; border-radius:14px; box-shadow:0 0 18px rgba(0,0,0,.7), inset 0 0 20px rgba(0,0,0,.6);
     display:flex; align-items:center; justify-content:center; overflow:hidden; }
   #head-box canvas { width:100% !important; height:100% !important; }
   #head-blood { position:absolute; inset:0; border-radius:14px; pointer-events:none; opacity:0;
     background:radial-gradient(circle at 50% 52%, rgba(0,0,0,0) 30%, rgba(120,10,10,0.85) 100%); }
-  #friend-heads { position:fixed; top:14px; left:174px; display:none; flex-direction:row; gap:10px; z-index:6; pointer-events:none; align-items:center; }
-  .friend-head { position:relative; width:150px; height:150px; border-radius:14px; overflow:hidden;
+  .friend-head { position:relative; width:120px; height:120px; border-radius:10px; overflow:hidden;
     background:radial-gradient(circle at 50% 45%, #151818 0%, #070808 75%);
     border:1px solid #2a332a; box-shadow:0 0 18px rgba(0,0,0,.7), inset 0 0 20px rgba(0,0,0,.6); }
   .friend-head canvas { width:100% !important; height:100% !important; }
@@ -95,10 +97,10 @@
 </head>
 <body>
 <div id="game"></div>
-<div id="head-box" style="display:none"><canvas id="head-canvas" width="150" height="150"></canvas><div id="head-blood"></div></div>
-<div id="friend-heads">
-  <div class="friend-head" data-agent="0"><canvas id="friend-canvas-0" width="150" height="150"></canvas><div class="friend-blood"></div><div class="friend-healthbar"><div class="friend-healthbar-fill"></div></div></div>
-  <div class="friend-head" data-agent="1"><canvas id="friend-canvas-1" width="150" height="150"></canvas><div class="friend-blood"></div><div class="friend-healthbar"><div class="friend-healthbar-fill"></div></div></div>
+<div id="portrait-row">
+  <div class="friend-head" data-agent="0" style="display:none"><canvas id="friend-canvas-0" width="150" height="150"></canvas><div class="friend-blood"></div><div class="friend-healthbar"><div class="friend-healthbar-fill"></div></div></div>
+  <div id="head-box" style="display:none"><canvas id="head-canvas" width="150" height="150"></canvas><div id="head-blood"></div></div>
+  <div class="friend-head" data-agent="1" style="display:none"><canvas id="friend-canvas-1" width="150" height="150"></canvas><div class="friend-blood"></div><div class="friend-healthbar"><div class="friend-healthbar-fill"></div></div></div>
 </div>
 <div id="hud">
   <div id="crosshair"></div>
@@ -115,14 +117,7 @@
     <div id="healthbar-label">HEALTH</div>
     <div id="healthbar"><div id="healthbar-fill"></div></div>
   </div>
-  <div id="weapons">
-    <div class="wslot active" data-w="1">1 Pistol</div>
-    <div class="wslot locked" data-w="2">2 —</div>
-  </div>
-  <div id="weapon-panel">
-    <div id="weapon-name">DESERT EAGLE .357</div>
-    <div id="ammo">9 / 9</div>
-  </div>
+  <div id="weapon-blocks"></div>
 </div>
 <div id="progress-bar">
   <div id="progress-red"></div>
@@ -1106,6 +1101,8 @@ if(DEV){
   pickupMeshes.forEach(pk=>{ pk.taken = true; scene.remove(pk.group); });
   document.getElementById('tick-weapon').style.display = 'none'; // dev mode — no weapon pickup
 }
+const weaponPreviewUrls = [];
+const blockShowing = { '1': -1, '2': -1 };
 updateWeaponsHUD();
 // 3D weapon model in camera
 const gunGroup = new THREE.Group();
@@ -1591,19 +1588,82 @@ function switchWeapon(i){
   updateAmmoHUD();
   showMsg(weapons[i].name);
 }
+// ---- weapon preview blocks (one per key, tiny 3D thumbnails)
+function ensureWeaponBlocks(){
+  if(window.__weaponBlocksCreated) return;
+  window.__weaponBlocksCreated = true;
+  const wrap = document.getElementById('weapon-blocks');
+  const defs = [
+    { key:'1', cls:'pistol' },
+    { key:'2', cls:'nonpistol' }
+  ];
+  for(const d of defs){
+    const block = document.createElement('div');
+    block.className = 'wblock';
+    block.id = 'wblock-' + d.key;
+    block.innerHTML = '<div class="wblock-name"><span class="wblock-name-text"></span></div><img class="wblock-img" alt=""><div class="wblock-ammo"></div><span class="wblock-key">' + d.key + '</span>';
+    wrap.appendChild(block);
+  }
+  try{
+    const pv = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
+    pv.setSize(190, 56, false);
+    const sc = new THREE.Scene();
+    sc.add(new THREE.AmbientLight(0xffffff, 0.9));
+    const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(1.5, 2.0, 2.5); sc.add(dl);
+    const dl2 = new THREE.DirectionalLight(0x9ab8c5, 0.35); dl2.position.set(-2, 1, -1); sc.add(dl2);
+    const cam = new THREE.PerspectiveCamera(35, 190/56, 0.5, 60);
+    for(let i=0;i<weapons.length;i++){
+      const m = buildWeaponModel(i);
+      m.rotation.set(0, 0, 0); // side profile, long axis horizontal
+      sc.add(m);
+      sc.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(m);
+      const size = new THREE.Vector3(); box.getSize(size);
+      const center = new THREE.Vector3(); box.getCenter(center);
+      m.position.x -= center.x; m.position.y -= center.y; m.position.z -= center.z;
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const dist = maxDim * (weapons[i].cls === 'nonpistol' ? 0.79 : 1.35);
+      cam.position.set(0, dist*0.22, dist*1.05);
+      cam.lookAt(0, 0, 0);
+      sc.updateMatrixWorld(true);
+      pv.render(sc, cam);
+      weaponPreviewUrls[i] = pv.domElement.toDataURL();
+      sc.remove(m);
+    }
+    pv.dispose();
+  }catch(e){ weaponPreviewUrls.length = 0; }
+}
+function updateWeaponBlock(key, cls){
+  const block = document.getElementById('wblock-' + key);
+  if(!block) return;
+  const avail = weapons.map((w,i)=>i).filter(i=>weapons[i].cls === cls && unlocked[i]);
+  const showing = avail.includes(curW) ? curW : (avail.length ? avail[0] : -1);
+  block.classList.toggle('locked', showing === -1);
+  block.classList.toggle('active', showing === curW);
+  const nameEl = block.querySelector('.wblock-name-text');
+  const ammoEl = block.querySelector('.wblock-ammo');
+  const img = block.querySelector('.wblock-img');
+  if(showing === -1){
+    if(nameEl) nameEl.textContent = '';
+    if(ammoEl) ammoEl.textContent = '';
+    if(img && img.getAttribute('src')) img.removeAttribute('src');
+    blockShowing[key] = -1;
+    return;
+  }
+  if(nameEl) nameEl.textContent = weapons[showing].name;
+  if(ammoEl) ammoEl.textContent = ammo[showing].cur + ' / ' + weapons[showing].mag;
+  if(img && blockShowing[key] !== showing){
+    img.src = weaponPreviewUrls[showing] || '';
+    blockShowing[key] = showing;
+  }
+}
+function updateWeaponBlocks(){
+  updateWeaponBlock('1', 'pistol');
+  updateWeaponBlock('2', 'nonpistol');
+}
 function updateWeaponsHUD(){
-  const pistols = weapons.map((w,i)=>i).filter(i=>weapons[i].cls==='pistol' && unlocked[i]);
-  const nonpistols = weapons.map((w,i)=>i).filter(i=>weapons[i].cls==='nonpistol' && unlocked[i]);
-  const slot1 = document.querySelector('#weapons .wslot[data-w="1"]');
-  const slot2 = document.querySelector('#weapons .wslot[data-w="2"]');
-  const curIsPistol = pistols.includes(curW), curIsNonpistol = nonpistols.includes(curW);
-  slot1.classList.toggle('active', curIsPistol);
-  slot1.classList.toggle('locked', pistols.length === 0);
-  slot1.textContent = pistols.length ? '1 ' + weapons[curIsPistol ? curW : pistols[0]].name : '1 —';
-  slot2.classList.toggle('active', curIsNonpistol);
-  slot2.classList.toggle('locked', nonpistols.length === 0);
-  slot2.textContent = nonpistols.length ? '2 ' + weapons[curIsNonpistol ? curW : nonpistols[0]].name : '2 —';
-  document.getElementById('weapon-name').textContent = weapons[curW].name;
+  ensureWeaponBlocks();
+  updateWeaponBlocks();
 }
 function cycleClass(cls){
   if(gameOver) return;
@@ -1833,10 +1893,7 @@ function spawnBlood(point, mult = 1){
 }
 // ===== FURTHER GRAPHICS =====
 function updateAmmoHUD(){
-  const w = weapons[curW]; const a = ammo[curW];
-  const el = document.getElementById('ammo');
-  el.textContent = a.cur + ' / ' + w.mag;
-  el.classList.toggle('low', a.cur <= w.mag*0.25);
+  updateWeaponBlocks();
 }
 function formatElapsed(){
   const t = gameStartTime ? (performance.now() - gameStartTime) / 1000 : 0;
@@ -1940,7 +1997,7 @@ startBtn.addEventListener('click', ()=>{
   startAmbient();
   hudEl.style.display = 'block';
   document.getElementById('head-box').style.display = 'flex';
-  document.getElementById('friend-heads').style.display = 'flex';
+  document.querySelectorAll('.friend-head').forEach(el => el.style.display = 'flex');
   document.getElementById('overlay').classList.remove('start-mode');
   hideOverlay();
   renderer.domElement.requestPointerLock();
@@ -2557,9 +2614,9 @@ function animate(){
       fh.group.rotation.y += (0 - fh.group.rotation.y) * Math.min(1, dt * 5);
     }
     fh.renderer.render(fh.scene, fh.camera);
-    const bloodEl = document.querySelector('#friend-heads .friend-head[data-agent="' + fh.idx + '"] .friend-blood');
+    const bloodEl = document.querySelector('#portrait-row .friend-head[data-agent="' + fh.idx + '"] .friend-blood');
     if(bloodEl) bloodEl.style.opacity = fh.agent.userData.dead ? 0.95 : 0;
-    const fillEl = document.querySelector('#friend-heads .friend-head[data-agent="' + fh.idx + '"] .friend-healthbar-fill');
+    const fillEl = document.querySelector('#portrait-row .friend-head[data-agent="' + fh.idx + '"] .friend-healthbar-fill');
     if(fillEl){
       const hpPct = Math.max(0, fh.agent.userData.hp / fh.agent.userData.maxHp * 100);
       fillEl.style.width = hpPct + '%';
