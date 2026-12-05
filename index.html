@@ -46,7 +46,10 @@
   #overlay.start-mode h1 { text-align:center; letter-spacing:10px; }
   #overlay.start-mode .ov-sub { align-self:center; text-align:center; }
   #overlay.start-mode .big { text-align:left; margin-top:6px; }
-  #overlay.start-mode #start-btn { align-self:center; }
+  #overlay.start-mode #start-btn { align-self:center; width:100%; }
+  #overlay.start-mode #armory-btn { align-self:center; width:100%; }
+  #armory-btn { margin-top:12px; padding:14px 38px; font-size:17px; font-family:inherit; font-weight:700; letter-spacing:3px; color:#0a140a; background:#9fd48a; border:none; cursor:pointer; text-transform:uppercase; box-shadow:0 0 24px rgba(150,255,120,.35); }
+  #armory-btn:hover { background:#c4f0ae; }
   .ov-right { display:flex; flex-direction:column; align-items:center; }
   #overlay.start-mode .ov-intro { position:absolute; left:0; top:0; width:62vw; height:100vh; overflow:hidden; pointer-events:none; }
   #overlay.start-mode .intro-flow { position:absolute; left:50%; top:0; width:86%; max-width:520px; transform:translate(-50%,100vh); will-change:transform; }
@@ -88,6 +91,41 @@
     background:#101410; border:1px solid #2a332a; border-radius:4px; overflow:hidden; }
   .friend-healthbar-fill { height:100%; width:100%; background:linear-gradient(90deg,#a01818,#e04848); transition:width .2s; }
   #head-box .friend-healthbar { bottom:8px; border-radius:5px; }
+
+  /* ===== WEAPON DEPOT (armory) ===== */
+  #armory { position:fixed; inset:0; z-index:80; background:radial-gradient(ellipse at 42% 40%, rgba(20,28,20,.98) 0%, rgba(5,7,8,.99) 80%); display:flex; flex-direction:column; font-family:inherit; }
+  .armory-head { display:flex; align-items:center; justify-content:space-between; padding:16px 24px 14px; border-bottom:1px solid #23301f; flex:0 0 auto; }
+  .armory-title { color:#ffe9b0; font-size:24px; letter-spacing:6px; font-weight:700; text-shadow:0 0 18px rgba(150,255,120,.4); }
+  .armory-sub { color:#8ba17f; font-size:12px; letter-spacing:3px; text-transform:uppercase; margin-top:4px; }
+  #armory-close { font-family:inherit; font-size:13px; font-weight:700; letter-spacing:3px; color:#0a140a; background:#9fd48a; border:none; cursor:pointer; text-transform:uppercase; padding:12px 26px; box-shadow:0 0 20px rgba(150,255,120,.3); transition:background .15s; }
+  #armory-close:hover { background:#c4f0ae; }
+  #armory-body { flex:1; display:flex; min-height:0; }
+  #armory-rail { flex:0 0 20%; min-width:190px; border-right:1px solid #23301f; overflow-y:auto; padding:14px 12px; display:flex; flex-direction:column; gap:8px; background:rgba(8,12,8,.88); }
+  .armory-chip { text-align:left; background:rgba(24,32,22,.55); border:1px solid #2e3a28; border-radius:9px; padding:10px 12px; cursor:pointer; color:#cfe3c0; font-family:inherit; transition:border-color .15s, background .15s, box-shadow .15s; }
+  .armory-chip:hover { background:rgba(44,64,36,.6); border-color:#55704a; }
+  .armory-chip.active { background:rgba(60,100,40,.6); border-color:#b8f090; box-shadow:0 0 14px rgba(150,255,120,.35); }
+  .armory-chip .chip-name { display:block; font-size:13px; font-weight:700; letter-spacing:1px; color:#e8f5dd; }
+  .armory-chip .chip-lock { display:inline-block; margin-top:5px; font-size:9px; letter-spacing:2px; color:#e0a060; border:1px solid #7a5a2a; border-radius:4px; padding:2px 6px; background:rgba(60,40,20,.4); }
+  .armory-chip.locked .chip-name { color:#9aaa8a; }
+  #armory-main { flex:1; display:flex; flex-direction:column; min-width:0; min-height:0; }
+  #armory-view { flex:0 0 60%; position:relative; overflow:hidden; background:radial-gradient(ellipse at 50% 42%, rgba(34,44,28,.5) 0%, rgba(10,14,10,0) 68%); }
+  #armory-view canvas { width:100%; height:100%; display:block; cursor:grab; }
+  #armory-view canvas:active { cursor:grabbing; }
+  #armory-view .armory-hint { position:absolute; bottom:14px; left:50%; transform:translateX(-50%); color:#7d9470; font-size:12px; letter-spacing:2px; pointer-events:none; text-shadow:0 1px 4px #000; }
+  #armory-specs { flex:1 1 0; min-height:0; background:rgba(10,14,10,.92); border-left:1px solid #23301f; padding:22px 22px; overflow-y:auto; position:relative; }
+  #spec-name { color:#ffe9b0; font-size:20px; font-weight:700; letter-spacing:3px; line-height:1.25; }
+  #spec-class { margin-top:6px; font-size:12px; letter-spacing:3px; color:#9fd48a; text-transform:uppercase; }
+  #spec-dot { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; vertical-align:middle; box-shadow:0 0 8px currentColor; }
+  #spec-list { margin-top:12px; display:flex; flex-direction:column; gap:0; }
+  #spec-list .spec-row { display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:5px 2px; border-bottom:1px solid #1e2a1a; }
+  #spec-list .spec-row:last-child { border-bottom:none; }
+  .spec-row.falloff-row { flex-direction:column; align-items:flex-start; gap:6px; padding:8px 2px; }
+  .spec-row.falloff-row .spec-k { font-size:10px; }
+  .falloff-svg { display:block; width:100%; height:70px; }
+  #spec-list .spec-k { color:#8ba17f; font-size:11px; letter-spacing:2px; text-transform:uppercase; white-space:nowrap; }
+  #spec-list .spec-v { color:#e8f5dd; font-size:15px; font-weight:700; letter-spacing:1px; text-align:right; }
+  .armory-back { flex:0 0 auto; }
+
 </style>
 </head>
 <body>
@@ -161,6 +199,27 @@
         <span class="ov-row"><span class="ov-keys"><i class="key">R</i></span><span class="ov-act">reload</span></span>
       </p>
       <button id="start-btn">Start Mission</button>
+      <button id="armory-btn">Weapon Depot</button>
+    </div>
+  </div>
+</div>
+<div id="armory" style="display:none">
+  <div class="armory-head">
+    <div class="armory-back">
+      <div class="armory-title">WEAPON DEPOT</div>
+      <div class="armory-sub">choose any weapon available in the game</div>
+    </div>
+    <button id="armory-close">CLOSE</button>
+  </div>
+  <div id="armory-body">
+    <div id="armory-rail"></div>
+    <div id="armory-main">
+      <div id="armory-view"><div class="armory-hint">drag to orbit</div></div>
+      <div id="armory-specs">
+        <div id="spec-name">—</div>
+        <div id="spec-class"><span id="spec-dot"></span><span id="spec-class-text">—</span></div>
+        <div id="spec-list"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -2065,10 +2124,216 @@ document.addEventListener('keydown', startMenuAudio, { once:true });
 // try to start audio immediately on page load (works in browsers that allow it)
 startMenuAudio();
 
+// ===== WEAPON DEPOT (armory) =====
+let armoryOpen = false;
+let armoryRenderer = null;
+let armoryScene = null;
+let armoryCamera = null;
+let armoryModel = null;
+let armoryYaw = 0.85;
+let armoryPitch = 0.22;
+let armoryDragging = false;
+let armoryLastX = 0, armoryLastY = 0;
+let armorySelected = 0;
+
+function disposeModel(g){
+  g.traverse(o=>{
+    if(o.isMesh){
+      if(o.geometry) o.geometry.dispose();
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(m=>{ if(m && m.dispose) m.dispose(); });
+    }
+  });
+}
+function buildArmoryScene(){
+  const wrap = document.getElementById('armory-view');
+  armoryRenderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+  armoryRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  armoryRenderer.setClearColor(0x0a0e0a, 1);
+  wrap.appendChild(armoryRenderer.domElement);
+  armoryScene = new THREE.Scene();
+  armoryScene.background = new THREE.Color(0x0a0e0a);
+  const amb = new THREE.AmbientLight(0xffffff, 0.55); armoryScene.add(amb);
+  const key = new THREE.DirectionalLight(0xfff4d8, 1.15); key.position.set(2.4, 3.0, 2.6); armoryScene.add(key);
+  const fill = new THREE.DirectionalLight(0x9ab8c5, 0.5); fill.position.set(-2.6, 1.0, -1.6); armoryScene.add(fill);
+  const rim = new THREE.DirectionalLight(0xd8ffb0, 0.35); rim.position.set(-1.2, 2.4, -2.4); armoryScene.add(rim);
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(1.05, 56),
+    new THREE.MeshStandardMaterial({ color:0x161c12, roughness:0.45, metalness:0.55, transparent:true, opacity:0.92 })
+  );
+  ground.rotation.x = -Math.PI/2; ground.position.y = -0.42;
+  armoryScene.add(ground);
+  armoryCamera = new THREE.PerspectiveCamera(38, 1, 0.05, 20);
+  armoryCamera.position.set(0, 0.28, 2.1);
+  armoryCamera.lookAt(0, -0.02, 0);
+}
+function sizeArmoryCanvas(){
+  const wrap = document.getElementById('armory-view');
+  if(!armoryRenderer || !wrap) return;
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  if(w < 2 || h < 2) return;
+  armoryRenderer.setSize(w, h, false);
+  armoryCamera.aspect = w / h;
+  armoryCamera.updateProjectionMatrix();
+}
+function lerp(a, b, t){ return a + (b - a) * t; }
+function lerpColorHex(c0, c1, t){
+  const a = parseInt(c0.slice(1), 16), b = parseInt(c1.slice(1), 16);
+  const r = Math.round(lerp((a>>16)&255, (b>>16)&255, t));
+  const g = Math.round(lerp((a>>8)&255, (b>>8)&255, t));
+  const bl = Math.round(lerp(a&255, b&255, t));
+  return '#' + ((r<<16)|(g<<8)|bl).toString(16).padStart(6, '0');
+}
+function falloffRowHTML(w){
+  const width = 320, height = 70;
+  const padL = 14, padR = 8, padT = 6, padB = 18;
+  const wPx = width - padL - padR, hPx = height - padT - padB;
+  const maxD = 100;
+  const maxV = Math.max(...w.falls.map(f => f[1]), 0.5);
+  const vOf = d => distanceFactor(w, d);
+  const xOf = d => padL + (d / maxD) * wPx;
+  const yOf = v => padT + (1 - Math.max(0, Math.min(1, v / maxV))) * hPx;
+  let svg = '<svg class="falloff-svg" viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="none">';
+  svg += '<rect x="0" y="0" width="' + width + '" height="' + height + '" rx="6" fill="rgba(5,9,6,0.85)" stroke="#2a3626" stroke-width="1"/>';
+  const ticks = [0, 25, 50, 75, 100];
+  ticks.forEach(d => {
+    const x = xOf(d);
+    svg += '<line x1="' + x + '" y1="' + padT + '" x2="' + x + '" y2="' + (padT + hPx) + '" stroke="#22301c" stroke-width="1"/>';
+    svg += '<text x="' + x + '" y="' + (height - 5) + '" fill="#7d9470" font-size="9" font-family="inherit" text-anchor="middle">' + d + 'm</text>';
+  });
+  for(let d = 0; d < 100; d += 5){
+    const x0 = xOf(d), x1 = xOf(d + 5);
+    const v = vOf(d + 2.5);
+    const t = Math.max(0, Math.min(1, v / maxV));
+    const col = lerpColorHex('#d43a2a', '#9fe86a', t);
+    svg += '<line x1="' + x0 + '" y1="' + yOf(vOf(d)) + '" x2="' + x1 + '" y2="' + yOf(vOf(d + 5)) + '" stroke="' + col + '" stroke-width="3.5" stroke-linecap="round"/>';
+  }
+  svg += '<text x="' + (padL + 2) + '" y="' + (padT + 9) + '" fill="#e8f5dd" font-size="8.5" font-family="inherit" letter-spacing="1">0m</text>';
+  svg += '</svg>';
+  return '<div class="spec-row falloff-row"><span class="spec-k">Fall off</span><span class="spec-v">' + svg + '</span></div>';
+}
+function armorySpecRows(w){
+  const rows = [
+    ['Class', w.cls === 'pistol' ? 'Pistol' : (w.cls === 'nonpistol' ? 'Non-pistol' : w.cls)],
+    ['Mag', String(w.mag) + ' rounds' + (w.perShell ? ' (per shell)' : '')],
+    ['Damage', w.dmg.toFixed(1) + (w.pellets ? ' x' + w.pellets + ' pellets' : '')],
+    ['Fire rate', Math.round(60000 / w.rof) + ' shots/min'],
+    ['Reload', w.reload.toFixed(1) + ' s'],
+    ['Spread', w.spread.toFixed(3)],
+    ['Kick', w.kick.toFixed(2)],
+    ['Move slow', '-' + Math.round(w.slow * 100) + '%'],
+    ['Auto', w.auto ? 'FULL' : 'SEMI']
+  ];
+  return rows;
+}
+function updateArmorySpecs(i){
+  const w = weapons[i];
+  document.getElementById('spec-name').textContent = w.name;
+  const dot = document.getElementById('spec-dot');
+  dot.style.background = w.dot;
+  dot.style.color = w.dot;
+  document.getElementById('spec-class-text').textContent = (w.cls === 'pistol' ? 'Pistol' : 'Non-pistol') + (w.auto ? ' · full-auto' : ' · semi-auto') + (w.perShell ? ' · per-shell' : '');
+  const list = document.getElementById('spec-list');
+  list.innerHTML = armorySpecRows(w).map(r => `<div class="spec-row"><span class="spec-k">${r[0]}</span><span class="spec-v">${r[1]}</span></div>`).join('') + falloffRowHTML(w);
+}
+function refreshArmoryChips(){
+  const rail = document.getElementById('armory-rail');
+  rail.innerHTML = '';
+  for(let i=0;i<weapons.length;i++){
+    const w = weapons[i];
+    const chip = document.createElement('button');
+    chip.className = 'armory-chip' + (i === armorySelected ? ' active' : '') + (!unlocked[i] ? ' locked' : '');
+    chip.innerHTML = '<span class="chip-name">' + w.name + '</span>' + (!unlocked[i] ? '<span class="chip-lock">LOCKED</span>' : '');
+    chip.addEventListener('click', ()=>selectArmoryWeapon(i));
+    rail.appendChild(chip);
+  }
+}
+function activateArmoryWeapon(i){
+  if(armoryModel){
+    armoryScene.remove(armoryModel);
+    disposeModel(armoryModel);
+    armoryModel = null;
+  }
+  armorySelected = i;
+  const m = buildWeaponModel(i);
+  m.rotation.set(0, 0, 0); // side profile, long axis horizontal
+  const box = new THREE.Box3().setFromObject(m);
+  const size = new THREE.Vector3(); box.getSize(size);
+  const center = new THREE.Vector3(); box.getCenter(center);
+  m.position.x -= center.x; m.position.y -= center.y; m.position.z -= center.z;
+  const maxDim = Math.max(size.x, size.y, size.z);
+  const target = 1.35; // normalized model size
+  const s = target / maxDim;
+  m.scale.set(s, s, s);
+  armoryModel = new THREE.Group();
+  armoryModel.add(m);
+  armoryScene.add(armoryModel);
+  armoryYaw = 0.85; armoryPitch = 0.22;
+  const dist = target * 1.55;
+  armoryCamera.position.set(0, 0.34, dist);
+  armoryCamera.lookAt(0, -0.02, 0);
+  refreshArmoryChips();
+  updateArmorySpecs(i);
+}
+function selectArmoryWeapon(i){
+  activateArmoryWeapon(i);
+}
+function openArmory(){
+  armoryOpen = true;
+  document.getElementById('armory').style.display = 'flex';
+  document.getElementById('armory-btn').style.display = 'none';
+  if(!armoryRenderer) buildArmoryScene();
+  sizeArmoryCanvas();
+  activateArmoryWeapon(armorySelected);
+}
+function closeArmory(){
+  armoryOpen = false;
+  document.getElementById('armory').style.display = 'none';
+  document.getElementById('armory-btn').style.display = '';
+}
+function updateArmoryFrame(dt){
+  if(!armoryModel) return;
+  if(!armoryDragging) armoryYaw += dt * 0.45;
+  armoryModel.rotation.y = armoryYaw;
+  armoryModel.rotation.x = armoryPitch;
+  armoryCamera.lookAt(0, -0.02, 0);
+  if(armoryRenderer) armoryRenderer.render(armoryScene, armoryCamera);
+}
+// drag-to-rotate on the model
+(function wireArmoryControls(){
+  let canvas = null;
+  function ensure(){
+    const wrap = document.getElementById('armory-view');
+    if(!canvas && wrap) canvas = wrap.querySelector('canvas');
+  }
+  document.addEventListener('pointerdown', e=>{
+    if(!armoryOpen) return;
+    ensure();
+    if(!canvas || e.target !== canvas) return;
+    armoryDragging = true; armoryLastX = e.clientX; armoryLastY = e.clientY;
+  });
+  document.addEventListener('pointermove', e=>{
+    if(!armoryDragging) return;
+    const dx = e.clientX - armoryLastX, dy = e.clientY - armoryLastY;
+    armoryLastX = e.clientX; armoryLastY = e.clientY;
+    armoryYaw += dx * 0.009;
+    armoryPitch = Math.max(-0.55, Math.min(0.6, armoryPitch + dy * 0.005));
+  });
+  document.addEventListener('pointerup', e=>{ armoryDragging = false; });
+  window.addEventListener('resize', ()=>{ if(armoryOpen) sizeArmoryCanvas(); });
+  document.addEventListener('keydown', e=>{
+    if(e.code === 'Escape' && armoryOpen) closeArmory();
+  });
+})();
+
 // ===== START BUTTON =====
 const hudEl = document.getElementById('hud');
 hudEl.style.display = 'none'; // hidden until the mission starts
 const startBtn = document.getElementById('start-btn');
+const armoryBtn = document.getElementById('armory-btn');
+const armoryCloseBtn = document.getElementById('armory-close');
+if(armoryBtn) armoryBtn.addEventListener('click', ()=>openArmory());
+if(armoryCloseBtn) armoryCloseBtn.addEventListener('click', ()=>closeArmory());
 startBtn.addEventListener('click', ()=>{
   audioInit();
   if(gameOver && won !== undefined && (gameOver)){
@@ -2147,6 +2412,10 @@ function animate(){
   const now = performance.now();
   const dt = Math.min(0.05, (now - lastT) / 1000);
   lastT = now;
+  if(armoryOpen){
+    updateArmoryFrame(dt);
+    return;
+  }
   if(!started){
     const mt = (performance.now() - menuStartTime) / 1000;
     startCamera.position.x = startCameraBase.x + Math.sin((2*Math.PI*mt)/20) * 0.10;
