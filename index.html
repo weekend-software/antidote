@@ -1089,7 +1089,7 @@ const weapons = [
   { name:'FN P90', key:'2', cls:'nonpistol', dot:'#ff2a2a', mag:50, dmg:1.5*0.75, rof:90/1.5, spread:0.035*0.5, reload:3.0*1.2, kick:0.05, kind:'p90', auto:true, tracer:0.4, tracerSize:0.022, pitch:330, slow:0.0, falls:[[4,1.0],[25,0.5]] },
   { name:'M4A1', key:'2', cls:'nonpistol', dot:'#44ff44', mag:30, dmg:1.5, rof:113, spread:0.015, reload:3.0, kick:0.06*0.75*0.75, kind:'rifle', auto:true, tracer:0.4, tracerSize:0.022, pitch:380, slow:0.10, falls:[[35,1.0],[100,0.5]] },
   { name:'M249 SAW', key:'2', cls:'nonpistol', dot:'#44ff44', mag:200, dmg:1, rof:90, spread:0.035, reload:10.0, kick:0.045, kind:'mg', auto:true, tracer:0.4, tracerSize:0.022, pitch:230, slow:0.25, falls:[[4,1.0],[35,0.75]] },
-  { name:'M1 Benelli', key:'2', cls:'nonpistol', dot:'#f0f8ec', mag:7, dmg:5, rof:1100, spread:0.10, reload:1.5, perShell:true, kick:0.24, kind:'shotgun', auto:false, tracer:1.0, tracerSize:0.05, pellets:6, pitch:560, slow:0.10, falls:[[4,2.0],[25,0.5],[35,0.0]] }
+  { name:'M1 Benelli', key:'2', cls:'nonpistol', dot:'#f0f8ec', mag:7, dmg:5, rof:1100, spread:0.10, reload:1.0, perShell:true, kick:0.24, kind:'shotgun', auto:false, tracer:1.0, tracerSize:0.05, pellets:6, pitch:560, slow:0.10, falls:[[4,2.0],[25,0.5],[35,0.0]] }
 ];
 let unlocked = weapons.map(w=>w.cls==='pistol'); // pistol with you
 let curW = 0;
