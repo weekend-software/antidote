@@ -9,6 +9,16 @@
   html,body { width:100%; height:100%; overflow:hidden; background:#000; font-family:'Courier New',monospace; }
   #game { position:fixed; inset:0; }
   canvas { display:block; }
+  #progress-bar { display:none; position:fixed; left:10px; top:50%; transform:translateY(-50%); width:12px; height:60vh; background:rgba(0,0,0,.30); border:1px solid #55704a; z-index:6; pointer-events:none; }
+  #progress-bar.show { display:block; }
+  #progress-fill { position:absolute; bottom:0; left:0; width:100%; height:0%; background:linear-gradient(to top, rgba(42,255,119,.5), rgba(184,255,94,.5)); transition:height .2s ease; z-index:2; }
+  #progress-red { position:absolute; inset:0; z-index:1; }
+  .progress-finish { position:absolute; top:0; left:0; width:100%; height:4px; background:#2aff77; box-shadow:0 0 8px #2aff77; z-index:6; }
+  .progress-tick { position:absolute; left:-4px; width:20px; height:2px; background:#cfe3c0; z-index:5; transform:translateY(1px); }
+  .progress-side { position:absolute; left:26px; bottom:50%; transform:translateY(50%); display:flex; align-items:center; gap:5px; color:#cfe3c0; }
+  .progress-icon { display:flex; align-items:center; justify-content:center; width:16px; height:16px; filter:drop-shadow(0 0 2px rgba(0,0,0,.8)); }
+  .progress-checkbox { width:11px; height:11px; border:1px solid #55704a; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; font-size:8px; color:#eaffea; line-height:1; }
+  .progress-checkbox.done { background:#2a6a3a; border-color:#66ff88; box-shadow:0 0 6px rgba(120,255,140,.5); }
   #hud { position:fixed; inset:0; pointer-events:none; color:#cfe3c0; z-index:5; }
   #crosshair { position:absolute; left:50%; top:50%; width:22px; height:22px; transform:translate(-50%,-50%); }
   #crosshair::before,#crosshair::after { content:''; position:absolute; background:#d8ffb0; box-shadow:0 0 4px #000; }
@@ -32,12 +42,6 @@
   .wslot { padding:6px 10px; border:1px solid #3a4a34; background:rgba(10,20,10,.6); font-size:12px; letter-spacing:1px; color:#7da06b; }
   .wslot.locked { opacity:0.38; border-style:dashed; }
   .wslot.active { border-color:#d8ffb0; color:#eaffd0; background:rgba(60,90,40,.5); box-shadow:0 0 10px rgba(150,255,120,.25); }
-  #objectives { position:absolute; top:14px; right:24px; display:flex; flex-direction:column; gap:7px; text-shadow:0 0 6px #000; }
-  .obj { display:flex; align-items:center; justify-content:flex-end; gap:8px; font-size:12px; letter-spacing:2px; color:#7d8f78; text-transform:uppercase; }
-  .obj-box { width:16px; height:16px; border:1px solid #55704a; background:rgba(10,20,10,.7); display:inline-flex; align-items:center; justify-content:center; }
-  .obj.done { color:#e8f5dd; }
-  .obj.done .obj-box { background:#2a6a3a; border-color:#66ff88; box-shadow:0 0 8px rgba(120,255,140,.4); }
-  .obj.done .obj-box::after { content:'✓'; font-size:12px; color:#eaffea; }
   #msg { position:absolute; top:70px; left:50%; transform:translateX(-50%); font-size:15px; letter-spacing:2px; color:#ffe9b0; text-shadow:0 0 6px #000; opacity:0; transition:opacity .3s; }
   #overlay { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(ellipse at center, rgba(10,20,10,.55) 0%, rgba(0,0,0,.92) 100%); text-align:center; color:#cfe3c0; }
   #overlay.hidden { display:none; }
@@ -106,11 +110,6 @@
     <div id="objective">Reach the exit — survive the tunnel</div>
     <div id="distance">1000 m</div>
   </div>
-  <div id="objectives">
-    <div class="obj" id="obj-bag"><span class="obj-box"></span><span>Get medical bag</span></div>
-    <div class="obj" id="obj-boss"><span class="obj-box"></span><span>Eliminate boss</span></div>
-    <div class="obj" id="obj-deliver"><span class="obj-box"></span><span>Deliver antidote</span></div>
-  </div>
   <div id="msg"></div>
   <div id="healthbar-wrap">
     <div id="healthbar-label">HEALTH</div>
@@ -123,6 +122,26 @@
   <div id="weapon-panel">
     <div id="weapon-name">DESERT EAGLE .357</div>
     <div id="ammo">9 / 9</div>
+  </div>
+</div>
+<div id="progress-bar">
+  <div id="progress-red"></div>
+  <div class="progress-finish"></div>
+  <div id="progress-fill"></div>
+  <div class="progress-tick" id="tick-start" style="bottom:0%">
+    <span class="progress-side"><span class="progress-icon"><svg width="14" height="14" viewBox="0 0 24 24"><rect x="2" y="8" width="18" height="8" rx="1.5" stroke="#cfe3c0" stroke-width="1.6" fill="rgba(207,227,192,.15)"/><circle cx="7.5" cy="18" r="1.8" fill="#cfe3c0"/><circle cx="16.5" cy="18" r="1.8" fill="#cfe3c0"/><rect x="7" y="4.5" width="5" height="2.5" fill="#ff5555"/><rect x="12" y="4.5" width="5" height="2.5" fill="#5566ff"/></svg></span><span class="progress-checkbox done" id="check-start">✓</span></span>
+  </div>
+  <div class="progress-tick" id="tick-bag" style="bottom:25%">
+    <span class="progress-side"><span class="progress-icon"><svg width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2" stroke="#cfe3c0" stroke-width="1.6" fill="none"/><path d="M12 10v6M9 13h6" stroke="#cfe3c0" stroke-width="1.8"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7" stroke="#cfe3c0" stroke-width="1.6" fill="none"/></svg></span><span class="progress-checkbox" id="check-bag"></span></span>
+  </div>
+  <div class="progress-tick" id="tick-weapon" style="bottom:50%">
+    <span class="progress-side"><span class="progress-icon"><svg width="14" height="14" viewBox="0 0 24 24"><rect x="1" y="9" width="17" height="5" rx="1" stroke="#cfe3c0" stroke-width="1.5" fill="none"/><rect x="14" y="14" width="3" height="5" stroke="#cfe3c0" stroke-width="1.5" fill="none"/><rect x="3" y="14" width="5" height="2" stroke="#cfe3c0" stroke-width="1.5" fill="none"/></svg></span><span class="progress-checkbox" id="check-weapon"></span></span>
+  </div>
+  <div class="progress-tick" id="tick-boss" style="bottom:75%">
+    <span class="progress-side"><span class="progress-icon"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v3l-2 4h-10l-2-4v-3z" stroke="#cfe3c0" stroke-width="1.6" fill="none"/><circle cx="9" cy="11" r="1.6" fill="#cfe3c0"/><circle cx="15" cy="11" r="1.6" fill="#cfe3c0"/></svg></span><span class="progress-checkbox" id="check-boss"></span></span>
+  </div>
+  <div class="progress-tick" id="tick-finish" style="bottom:100%">
+    <span class="progress-side"><span class="progress-icon"><svg width="14" height="14" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" stroke="#cfe3c0" stroke-width="1.6" fill="none"/><path d="M12 11v5M9.5 13.5h5" stroke="#cfe3c0" stroke-width="1.8"/><path d="M4 9l8-6 8 6" stroke="#cfe3c0" stroke-width="1.6" fill="none"/></svg></span><span class="progress-checkbox" id="check-finish"></span></span>
   </div>
 </div>
 <div id="death-overlay"></div>
@@ -1085,6 +1104,7 @@ const ammo = weapons.map(w=>({ cur:w.mag, reloadT:0, lastShot:0 }));
 if(DEV){
   unlocked = weapons.map(()=>true);
   pickupMeshes.forEach(pk=>{ pk.taken = true; scene.remove(pk.group); });
+  document.getElementById('tick-weapon').style.display = 'none'; // dev mode — no weapon pickup
 }
 updateWeaponsHUD();
 // 3D weapon model in camera
@@ -1532,13 +1552,20 @@ window.addEventListener('resize', ()=>{
 });
 // ===== SHOOTING LOGIC =====
 let gameOver = false, started = false, won = false;
-const objectives = { bag: !!DEV, boss: false, deliver: false };
+const objectives = { bag: !!DEV, weapon: false, boss: false, deliver: false, finish: false };
 let objectiveHintT = 0;
+function setCheck(id, done){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.toggle('done', !!done);
+  el.textContent = done ? '✓' : '';
+}
 function updateObjectivesHUD(){
-  for(const k of ['bag','boss','deliver']){
-    const el = document.getElementById('obj-' + k);
-    if(el) el.classList.toggle('done', !!objectives[k]);
-  }
+  setCheck('check-start', true);
+  setCheck('check-bag', !!objectives.bag);
+  setCheck('check-weapon', !!objectives.weapon);
+  setCheck('check-boss', !!objectives.boss);
+  setCheck('check-finish', !!objectives.finish);
 }
 function objectivesComplete(){ return objectives.bag && objectives.boss && objectives.deliver; }
 function missingObjectives(){
@@ -1837,6 +1864,7 @@ function showPause(){
 }
 function hideOverlay(){
   document.getElementById('overlay').classList.add('hidden');
+  document.getElementById('progress-bar').classList.add('show');
 }
 function gameOverScreen(win){
   gameOver = true;
@@ -1949,6 +1977,19 @@ function collide(px, pz){
   }
   return { x: px, z: pz };
 }
+// ---- progress strip segments & refs
+const redSegs = [];
+const tickBoss = document.getElementById('tick-boss');
+{
+  const red = document.getElementById('progress-red');
+  for(let i=0;i<40;i++){
+    const seg = document.createElement('div');
+    seg.style.cssText = 'position:absolute; left:0; width:100%; bottom:' + (i*2.5) + '%; height:2.7%;';
+    red.appendChild(seg);
+    redSegs.push(seg);
+  }
+}
+
 // ===== DYNAMICS LOOP =====
 let lastT = performance.now();
 let zombieAttackT = 0, bossTimer = 10, agentMoveTimer = 0;
@@ -2418,6 +2459,7 @@ function animate(){
         }
         showMsg('FOUND: MEDICAL BAG');
       } else if(pk.weaponIdx != null){
+        if(!objectives.weapon){ objectives.weapon = true; updateObjectivesHUD(); }
         unlockWeapon(pk.weaponIdx);
         pendingWeaponSwitch = pk.weaponIdx;
       }
@@ -2430,6 +2472,7 @@ function animate(){
   }
   // ---- finish
   if(pathCoords(player.x, player.z).s >= TUNNEL_LEN - 2.2 && !won){
+    if(!objectives.finish){ objectives.finish = true; updateObjectivesHUD(); }
     if(objectives.bag && !objectives.deliver){
       objectives.deliver = true; updateObjectivesHUD();
     }
@@ -2441,6 +2484,28 @@ function animate(){
     }
   }
   if(objectiveHintT > 0) objectiveHintT -= dt;
+  // ---- progress strip (left edge, filled from the bottom)
+  const _ps = pathCoords(player.x, player.z).s;
+  const _pct = Math.max(0, Math.min(1, _ps / TUNNEL_LEN)) * 100;
+  document.getElementById('progress-fill').style.height = _pct.toFixed(1) + '%';
+  // red background — denser where more zombies are (boss counts as 5)
+  const density = new Array(40).fill(0);
+  for(const z of zombies){
+    if(z.userData.dead || z.userData.decor) continue;
+    const _cz = pathCoords(z.position.x, z.position.z).s;
+    if(_cz < 0 || _cz > TUNNEL_LEN) continue;
+    const seg = Math.floor(_cz / TUNNEL_LEN * 40);
+    density[Math.min(39, seg)] += z.userData.boss ? 5 : 1;
+  }
+  for(let i=0;i<40;i++){
+    const d = density[i];
+    redSegs[i].style.background = d ? `rgba(255,45,30,${Math.min(0.75, d/10*0.75).toFixed(2)})` : 'transparent';
+  }
+  // boss tick follows the boss
+  if(bossZombie){
+    const _bc = pathCoords(bossZombie.position.x, bossZombie.position.z);
+    tickBoss.style.bottom = (Math.max(0, Math.min(1, _bc.s / TUNNEL_LEN)) * 100).toFixed(1) + '%';
+  }
   // ---- blood on face
   const bloodEl = document.getElementById('head-blood');
   if(bloodEl) bloodEl.style.opacity = Math.min(0.85, (100 - health) / 100 * 0.95);
