@@ -1516,8 +1516,18 @@ const keys = {};
 let yaw = 0, pitch = 0;
 let locked = false;
 let health = 100;
-const player = { x: 0, y: 1.65, z: 2, speed: 4.6, vx:0, vz:0, moving:false };
+const player = { x: 0, y: 1.65, z: 2, speed: 4.6, vx:0, vz:0, moving:false, jumpY:0, jumpV:0 };
+const JUMP_H = 1.65 * 0.25; // 25% of player model height
+const JUMP_G = 20;
+function tryJump(){
+  if(!started || gameOver) return;
+  if(player.jumpY <= 0 && player.jumpV <= 0){
+    player.jumpV = Math.sqrt(2 * JUMP_G * JUMP_H);
+    markAction();
+  }
+}
 document.addEventListener('keydown', e=>{
+  if(e.code === 'Space'){ e.preventDefault(); tryJump(); }
   keys[e.code] = true;
   if(MOVE_KEYS.has(e.code)) markAction();
   if(e.code==='KeyR'){ markAction(); startReload(); }
@@ -2086,11 +2096,17 @@ function animate(){
   let nz = player.z + move.z * spd * dt;
   const c = collide(nx, nz);
   player.x = c.x; player.z = c.z;
+  // vertical jump physics — horizontal movement vector is unchanged mid-air
+  if(player.jumpY > 0 || player.jumpV > 0){
+    player.jumpY += player.jumpV * dt;
+    player.jumpV -= JUMP_G * dt;
+    if(player.jumpY <= 0){ player.jumpY = 0; player.jumpV = 0; }
+  }
   // respiration — bob
   if(player.moving) gunBob += dt * 9; else gunBob *= 0.92;
   const bobY = Math.sin(gunBob) * 0.035;
   const bobX = Math.cos(gunBob*0.5) * 0.025;
-  camera.position.set(player.x + bobX*Math.cos(yaw), 1.65 + bobY, player.z + bobX*Math.sin(yaw));
+  camera.position.set(player.x + bobX*Math.cos(yaw), 1.65 + bobY + player.jumpY, player.z + bobX*Math.sin(yaw));
   camera.rotation.order = 'YXZ';
   camera.rotation.y = yaw; camera.rotation.x = pitch;
   // respirator sounds
