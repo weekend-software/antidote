@@ -921,7 +921,7 @@ function makeBigZombie(x, z){
   g.userData.hp = bossHp; g.userData.maxHp = bossHp; g.userData.speed = 1.05;
   return g;
 }
-const bossPos = pathPoint(TUNNEL_LEN - 12, 0);
+const bossPos = pathPoint(TUNNEL_LEN * 0.75, 0);
 const bossZombie = makeBigZombie(bossPos.x, bossPos.z);
 let killed = 0;
 // ===== FRIENDLY AGENTS (2 — left and right of the player at start) =====
@@ -2087,12 +2087,15 @@ function animate(){
       const aliveSpawned = zombies.filter(z => z.userData.bossSpawned && !z.userData.dead).length;
       if(aliveSpawned < cap){
         const spawnCount = Math.min(3, cap - aliveSpawned);
-        const bc = pathCoords(bossZombie.position.x, bossZombie.position.z);
-        const sSpawn = Math.min(TUNNEL_LEN - 2, bc.s + 8);
+        // spawn beyond the finish line, on the street past the exit
+        const endH = headingAt(TUNNEL_LEN - 1);
+        const endP = pathPoint(TUNNEL_LEN, 0);
         for(let n = 0; n < spawnCount; n++){
           const lat = (Math.random()*2-1) * (TUNNEL_W/2 - 2.4);
-          const p = pathPoint(sSpawn + (Math.random()*3 - 1.5), lat);
-          const nz = makeZombie(p.x, p.z);
+          const extra = 4 + Math.random()*6; // 4-10 m beyond the finish
+          const ex = endP.x - Math.sin(endH) * extra + Math.cos(endH) * lat;
+          const ez = endP.z - Math.cos(endH) * extra - Math.sin(endH) * lat;
+          const nz = makeZombie(ex, ez);
           nz.userData.bossSpawned = true;
         }
       }
