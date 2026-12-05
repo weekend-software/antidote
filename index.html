@@ -1354,7 +1354,7 @@ function agentShoot(agent, target, dist){
       if(zombie && !zombie.userData.dead){
         rollPartTear(zombie, hit.object.userData.part);
         damageZombie(zombie, w.dmg * distanceFactor(w, hit.distance), false);
-        if(!bloodSpawned){ spawnBlood(hit.point, 1); bloodSpawned = true; }
+        if(!bloodSpawned){ spawnBlood(hit.point, 1, zombie.userData.boss ? 0x3ee06a : 0x8a1515); bloodSpawned = true; }
       }
     }
     if(Math.random() < (w.tracer ?? 0.5)){
@@ -1745,13 +1745,14 @@ function fire(){
           const wasRevivable = zombie.userData.willRevive;
           zombie.userData.willRevive = false; // shooting the fallen — no revival
           if(wasRevivable){
-            if(!bloodSpawned){ spawnBlood(hit.point); bloodSpawned = true; }
+            if(!bloodSpawned){ spawnBlood(hit.point, 1, zombie.userData.boss ? 0x3ee06a : 0x8a1515); bloodSpawned = true; }
           }
         } else {
           const isHeadshot = !!hit.object.userData.isHead;
+          const isBossShot = !!zombie.userData.boss;
           rollPartTear(zombie, hit.object.userData.part);
           damageZombie(zombie, w.dmg * factor * (isHeadshot ? 3 : 1), isHeadshot); // +200% damage on head
-          if(!bloodSpawned){ spawnBlood(hit.point, isHeadshot ? 2 : 1); bloodSpawned = true; } // +100% blood on head
+          if(!bloodSpawned){ spawnBlood(hit.point, isHeadshot ? 2 : 1, isBossShot ? 0x3ee06a : 0x8a1515); bloodSpawned = true; } // +100% blood on head
         }
       }
     }
@@ -1901,9 +1902,9 @@ function spawnCasing(kind, originOverride, rightOverride, dirOverride){
 }
 // blood particles
 const bloods = [];
-function spawnBlood(point, mult = 1){
+function spawnBlood(point, mult = 1, color = 0x8a1515){
   for(let i=0;i<5*mult;i++){
-    const p = new THREE.Mesh(new THREE.SphereGeometry(0.035, 5, 5), new THREE.MeshBasicMaterial({ color:0x8a1515 }));
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.035, 5, 5), new THREE.MeshBasicMaterial({ color }));
     p.position.copy(point).add(new THREE.Vector3((Math.random()-0.5)*0.15, (Math.random()-0.5)*0.15, (Math.random()-0.5)*0.15));
     bloods.push({ mesh:p, vel:new THREE.Vector3((Math.random()-0.5)*2.2, 1+Math.random()*1.6, (Math.random()-0.5)*2.2), life:0.7 });
     scene.add(p);
@@ -2355,6 +2356,15 @@ function animate(){
     }
     const dPlayer = Math.hypot(player.x - z.position.x, player.z - z.position.z);
     if(dPlayer < nearestDist){ nearestDist = dPlayer; nearestAgent = null; nearestX = player.x; nearestZ = player.z; }
+    // boss — periodic green-fluid spray (3x blood, green), every 1-2 s
+    if(u.boss && !u.dead){
+      u.sprayT = (u.sprayT == null ? 0.8 : u.sprayT) - dt;
+      if(u.sprayT <= 0 && u.head){
+        u.sprayT = 1 + Math.random();
+        const sp = u.head.getWorldPosition(new THREE.Vector3());
+        spawnBlood(sp, 3, 0x3ee06a);
+      }
+    }
     // boss patrol / chase logic
     if(u.boss && !u.alerted && nearestDist < 52) u.alerted = true; // sees an opponent — hunt
     if(u.boss && !u.alerted){
