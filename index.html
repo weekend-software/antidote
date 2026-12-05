@@ -1673,9 +1673,10 @@ let autoFire = false;
 let fireHeld = false;
 document.addEventListener('mousedown', e=>{ if(e.button===0) fireHeld = true; });
 document.addEventListener('mouseup', e=>{ if(e.button===0) fireHeld = false; });
+let justResumedAt = 0;
 document.addEventListener('pointerlockchange', ()=>{
   locked = document.pointerLockElement === renderer.domElement;
-  if(!locked && !gameOver && started) showPause();
+  if(!locked && !gameOver && started && performance.now() - justResumedAt > 500) showPause();
 });
 document.addEventListener('mousedown', ()=>{
   if(started && !locked && !gameOver && !armoryOpen) renderer.domElement.requestPointerLock();
@@ -2347,6 +2348,18 @@ function updateArmoryFrame(dt){
   });
 })();
 
+function resumeGame(){
+  if(pauseStartTime != null){
+    pausedTotal += (performance.now() - pauseStartTime) / 1000;
+    pauseStartTime = null;
+  }
+  hideOverlay();
+  justResumedAt = performance.now();
+  try{ renderer.domElement.requestPointerLock(); }catch(e){}
+}
+document.addEventListener('keydown', e=>{
+  if(e.code === 'Escape' && pauseStartTime != null && !armoryOpen && !gameOver && !won) resumeGame();
+});
 // ===== START BUTTON =====
 const hudEl = document.getElementById('hud');
 hudEl.style.display = 'none'; // hidden until the mission starts
