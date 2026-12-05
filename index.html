@@ -1076,6 +1076,7 @@ const weapons = [
 ];
 let unlocked = weapons.map(w=>w.cls==='pistol'); // pistol with you
 let curW = 0;
+let pendingWeaponSwitch = null; // auto-switch after pickup, waits out current reload
 // curW=0 -> DESERT EAGLE
 const ammo = weapons.map(w=>({ cur:w.mag, reloadT:0, lastShot:0 }));
 if(DEV){
@@ -2367,8 +2368,14 @@ function animate(){
         showMsg('FOUND: MEDICAL BAG');
       } else if(pk.weaponIdx != null){
         unlockWeapon(pk.weaponIdx);
+        pendingWeaponSwitch = pk.weaponIdx;
       }
     }
+  }
+  // ---- auto-switch to a freshly picked-up weapon (after reload finishes)
+  if(pendingWeaponSwitch != null && ammo[curW].reloadT <= 0){
+    const t = pendingWeaponSwitch; pendingWeaponSwitch = null;
+    switchWeapon(t);
   }
   // ---- finish
   if(pathCoords(player.x, player.z).s >= TUNNEL_LEN - 2.2 && !won){
