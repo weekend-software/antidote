@@ -1164,7 +1164,7 @@ function buildWeaponModel(idx){
     const dot = new THREE.Mesh(new THREE.BoxGeometry(0.35,0.225,0.275), redDotMat);
     dot.position.set(3.85, 3.75, 0); gun.add(dot);
     gun.rotation.y = Math.PI/2;   // +x (forward) -> -z (camera forward)
-    gun.scale.set(0.05, 0.05, 0.05);
+    gun.scale.set(0.05 * 0.8, 0.05 * 0.8, 0.05 * 0.8); // 20% smaller
   } else if(idx===2){ // M4A1 — rebuilt from reference block coordinates (units ~mm, scale 0.055)
     const gunmetal = new THREE.MeshStandardMaterial({ color:0x1c1f22, roughness:0.42, metalness:0.72 });
     const polymer = new THREE.MeshStandardMaterial({ color:0x111214, roughness:0.85, metalness:0.05 });
