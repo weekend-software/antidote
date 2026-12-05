@@ -101,12 +101,11 @@
   #armory-close:hover { background:#c4f0ae; }
   #armory-body { flex:1; display:flex; min-height:0; }
   #armory-rail { flex:0 0 20%; min-width:190px; border-right:1px solid #23301f; overflow-y:auto; padding:14px 12px; display:flex; flex-direction:column; gap:8px; background:rgba(8,12,8,.88); }
+  .armory-separator { width:40%; height:1px; background:#2a3626; margin:8px auto; flex:0 0 auto; }
   .armory-chip { text-align:left; background:rgba(24,32,22,.55); border:1px solid #2e3a28; border-radius:9px; padding:10px 12px; cursor:pointer; color:#cfe3c0; font-family:inherit; transition:border-color .15s, background .15s, box-shadow .15s; }
   .armory-chip:hover { background:rgba(44,64,36,.6); border-color:#55704a; }
   .armory-chip.active { background:rgba(60,100,40,.6); border-color:#b8f090; box-shadow:0 0 14px rgba(150,255,120,.35); }
   .armory-chip .chip-name { display:block; font-size:13px; font-weight:700; letter-spacing:1px; color:#e8f5dd; }
-  .armory-chip .chip-lock { display:inline-block; margin-top:5px; font-size:9px; letter-spacing:2px; color:#e0a060; border:1px solid #7a5a2a; border-radius:4px; padding:2px 6px; background:rgba(60,40,20,.4); }
-  .armory-chip.locked .chip-name { color:#9aaa8a; }
   #armory-main { flex:1; display:flex; flex-direction:column; min-width:0; min-height:0; }
   #armory-view { flex:0 0 60%; position:relative; overflow:hidden; background:radial-gradient(ellipse at 50% 42%, rgba(34,44,28,.5) 0%, rgba(10,14,10,0) 68%); }
   #armory-view canvas { width:100%; height:100%; display:block; cursor:grab; }
@@ -115,13 +114,13 @@
   #armory-specs { flex:1 1 0; min-height:0; background:rgba(10,14,10,.92); border-left:1px solid #23301f; padding:22px 22px; overflow-y:auto; position:relative; }
   #spec-name { color:#ffe9b0; font-size:20px; font-weight:700; letter-spacing:3px; line-height:1.25; }
   #spec-class { margin-top:6px; font-size:12px; letter-spacing:3px; color:#9fd48a; text-transform:uppercase; }
-  #spec-dot { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; vertical-align:middle; box-shadow:0 0 8px currentColor; }
   #spec-list { margin-top:12px; display:flex; flex-direction:column; gap:0; }
   #spec-list .spec-row { display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:5px 2px; border-bottom:1px solid #1e2a1a; }
   #spec-list .spec-row:last-child { border-bottom:none; }
-  .spec-row.falloff-row { flex-direction:column; align-items:flex-start; gap:6px; padding:8px 2px; }
-  .spec-row.falloff-row .spec-k { font-size:10px; }
-  .falloff-svg { display:block; width:100%; height:70px; }
+  .spec-row.falloff-row { flex-direction:column; align-items:stretch; gap:8px; padding:8px 2px; }
+  .spec-row.falloff-row .spec-k { font-size:10px; align-self:flex-start; }
+  .falloff-bar { width:100%; height:22px; border-radius:6px; box-shadow:inset 0 0 0 1px rgba(0,0,0,0.35); }
+  .falloff-ticks { width:100%; display:flex; justify-content:space-between; color:#7d9470; font-size:10px; letter-spacing:1px; }
   #spec-list .spec-k { color:#8ba17f; font-size:11px; letter-spacing:2px; text-transform:uppercase; white-space:nowrap; }
   #spec-list .spec-v { color:#e8f5dd; font-size:15px; font-weight:700; letter-spacing:1px; text-align:right; }
   .armory-back { flex:0 0 auto; }
@@ -217,7 +216,7 @@
       <div id="armory-view"><div class="armory-hint">drag to orbit</div></div>
       <div id="armory-specs">
         <div id="spec-name">—</div>
-        <div id="spec-class"><span id="spec-dot"></span><span id="spec-class-text">—</span></div>
+        <div id="spec-class"><span id="spec-class-text">—</span></div>
         <div id="spec-list"></div>
       </div>
     </div>
@@ -1137,12 +1136,13 @@ for(let i = 0; i < 2; i++) friendHeads.push(makeFriendHead(agents[i], i));
 
 // ===== WEAPONS =====
 const weapons = [
-  { name:'DESERT EAGLE .357', key:'1', cls:'pistol', dot:'#44ff44', mag:9, dmg:2.5*1.75, rof:430, spread:0.008, reload:2.0, kick:0.12, kind:'de', auto:false, tracer:0.8, tracerSize:0.02, pitch:900, slow:0, falls:[[4,1.0],[35,0.75]] },
+  { name:'Desert Eagle .357', key:'1', cls:'pistol', dot:'#44ff44', mag:9, dmg:2.5*1.75, rof:430, spread:0.008, reload:2.0, kick:0.12, kind:'de', auto:false, tracer:0.8, tracerSize:0.02, pitch:900, slow:0, falls:[[4,1.0],[35,0.75]] },
   { name:'FN P90', key:'2', cls:'nonpistol', dot:'#ff2a2a', mag:50, dmg:1.5*0.75, rof:90/1.5, spread:0.035*0.5, reload:3.0*1.2, kick:0.05, kind:'p90', auto:true, tracer:0.4, tracerSize:0.022, pitch:330, slow:0.0, falls:[[4,1.0],[25,0.5]] },
   { name:'M4A1', key:'2', cls:'nonpistol', dot:'#44ff44', mag:30, dmg:1.5, rof:113, spread:0.015, reload:3.0, kick:0.06*0.75*0.75, kind:'rifle', auto:true, tracer:0.4, tracerSize:0.022, pitch:380, slow:0.10, falls:[[35,1.0],[100,0.5]] },
   { name:'M249 SAW', key:'2', cls:'nonpistol', dot:'#44ff44', mag:200, dmg:1, rof:90, spread:0.035, reload:10.0, kick:0.045, kind:'mg', auto:true, tracer:0.4, tracerSize:0.022, pitch:230, slow:0.25, falls:[[4,1.0],[35,0.75]] },
-  { name:'M1 Benelli', key:'2', cls:'nonpistol', dot:'#f0f8ec', mag:7, dmg:5, rof:1100, spread:0.10, reload:1.0, perShell:true, kick:0.24, kind:'shotgun', auto:false, tracer:1.0, tracerSize:0.05, pellets:6, pitch:560, slow:0.10, falls:[[4,2.0],[25,0.5],[35,0.0]] },
-  { name:'Saiga 12K', key:'2', cls:'nonpistol', dot:'#e0ffff', mag:8, dmg:5, rof:500, spread:0.10, reload:4.8, perShell:false, kick:0.24, kind:'shotgun', auto:true, tracer:1.0, tracerSize:0.05, pellets:6, pitch:560, slow:0.15, falls:[[4,2.0],[25,0.5],[35,0.0]] }
+  { name:'Benelli M1 Tactical', key:'2', cls:'nonpistol', dot:'#f0f8ec', mag:7, dmg:5, rof:1100, spread:0.10, reload:1.0, perShell:true, kick:0.24, kind:'shotgun', auto:false, tracer:1.0, tracerSize:0.05, pellets:6, pitch:560, slow:0.10, falls:[[4,2.0],[25,0.5],[35,0.0]] },
+  { name:'Saiga 12K', key:'2', cls:'nonpistol', dot:'#e0ffff', mag:8, dmg:5, rof:500, spread:0.10, reload:4.8, perShell:false, kick:0.24, kind:'shotgun', auto:true, tracer:1.0, tracerSize:0.05, pellets:6, pitch:560, slow:0.15, falls:[[4,2.0],[25,0.5],[35,0.0]] },
+  { name:'Desert Eagle .50 AE', key:'1', cls:'pistol', dot:'#44ff44', mag:7, dmg:2.5*1.75, rof:430, spread:0.008, reload:2.0, kick:0.12, kind:'de', auto:false, tracer:0.8, tracerSize:0.02, pitch:900, slow:0, falls:[[4,1.0],[35,0.75]] }
 ];
 let unlocked = weapons.map(w=>w.cls==='pistol'); // pistol with you
 let curW = 0;
@@ -1162,7 +1162,7 @@ const gunGroup = new THREE.Group();
 const gunMats = { metal: new THREE.MeshStandardMaterial({ color:0x1a1d1a, roughness:0.45, metalness:0.8 }), wood: new THREE.MeshStandardMaterial({ color:0x4a3320, roughness:0.8 }), stainless: new THREE.MeshStandardMaterial({ color:0x8a8f8a, roughness:0.35, metalness:0.9 }) };
 function buildWeaponModel(idx){
   let gun;
-  if(idx===0){ // DESERT EAGLE — rebuilt from bounding boxes (units ~mm, scale 0.05)
+  if(idx===0 || idx===6){ // DESERT EAGLE — rebuilt from bounding boxes (units ~mm, scale 0.05)
     const silver = new THREE.MeshStandardMaterial({ color:0x9a9e9a, roughness:0.3, metalness:0.5 });
     const wetAsphalt = new THREE.MeshStandardMaterial({ color:0x1e2022, roughness:0.35, metalness:0.1 });
     const sightMat = new THREE.MeshStandardMaterial({ color:0x141414, roughness:0.7, metalness:0.0 });
@@ -2185,32 +2185,18 @@ function lerpColorHex(c0, c1, t){
   return '#' + ((r<<16)|(g<<8)|bl).toString(16).padStart(6, '0');
 }
 function falloffRowHTML(w){
-  const width = 320, height = 70;
-  const padL = 14, padR = 8, padT = 6, padB = 18;
-  const wPx = width - padL - padR, hPx = height - padT - padB;
-  const maxD = 100;
-  const maxV = Math.max(...w.falls.map(f => f[1]), 0.5);
-  const vOf = d => distanceFactor(w, d);
-  const xOf = d => padL + (d / maxD) * wPx;
-  const yOf = v => padT + (1 - Math.max(0, Math.min(1, v / maxV))) * hPx;
-  let svg = '<svg class="falloff-svg" viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="none">';
-  svg += '<rect x="0" y="0" width="' + width + '" height="' + height + '" rx="6" fill="rgba(5,9,6,0.85)" stroke="#2a3626" stroke-width="1"/>';
-  const ticks = [0, 25, 50, 75, 100];
-  ticks.forEach(d => {
-    const x = xOf(d);
-    svg += '<line x1="' + x + '" y1="' + padT + '" x2="' + x + '" y2="' + (padT + hPx) + '" stroke="#22301c" stroke-width="1"/>';
-    svg += '<text x="' + x + '" y="' + (height - 5) + '" fill="#7d9470" font-size="9" font-family="inherit" text-anchor="middle">' + d + 'm</text>';
-  });
-  for(let d = 0; d < 100; d += 5){
-    const x0 = xOf(d), x1 = xOf(d + 5);
-    const v = vOf(d + 2.5);
-    const t = Math.max(0, Math.min(1, v / maxV));
-    const col = lerpColorHex('#d43a2a', '#9fe86a', t);
-    svg += '<line x1="' + x0 + '" y1="' + yOf(vOf(d)) + '" x2="' + x1 + '" y2="' + yOf(vOf(d + 5)) + '" stroke="' + col + '" stroke-width="3.5" stroke-linecap="round"/>';
+  const steps = 51; // every 2m
+  const stops = [];
+  for(let i = 0; i < steps; i++){
+    const d = (100 * i) / (steps - 1);
+    const f = Math.max(0, Math.min(1, distanceFactor(w, d)));
+    const col = lerpColorHex('#d43a2a', '#9fe86a', 1 - f); // full damage = red, no damage = green
+    stops.push(col + ' ' + (d.toFixed(1)) + '%');
   }
-  svg += '<text x="' + (padL + 2) + '" y="' + (padT + 9) + '" fill="#e8f5dd" font-size="8.5" font-family="inherit" letter-spacing="1">0m</text>';
-  svg += '</svg>';
-  return '<div class="spec-row falloff-row"><span class="spec-k">Fall off</span><span class="spec-v">' + svg + '</span></div>';
+  const bar = 'background:linear-gradient(to right, ' + stops.join(', ') + ');';
+  const ticks = [];
+  for(let d = 0; d <= 100; d += 10) ticks.push('<span>' + d + 'm</span>');
+  return '<div class="spec-row falloff-row"><span class="spec-k">Fall off</span><div class="falloff-bar" style="' + bar + '"></div><div class="falloff-ticks">' + ticks.join('') + '</div></div>';
 }
 function armorySpecRows(w){
   const rows = [
@@ -2229,9 +2215,6 @@ function armorySpecRows(w){
 function updateArmorySpecs(i){
   const w = weapons[i];
   document.getElementById('spec-name').textContent = w.name;
-  const dot = document.getElementById('spec-dot');
-  dot.style.background = w.dot;
-  dot.style.color = w.dot;
   document.getElementById('spec-class-text').textContent = (w.cls === 'pistol' ? 'Pistol' : 'Non-pistol') + (w.auto ? ' · full-auto' : ' · semi-auto') + (w.perShell ? ' · per-shell' : '');
   const list = document.getElementById('spec-list');
   list.innerHTML = armorySpecRows(w).map(r => `<div class="spec-row"><span class="spec-k">${r[0]}</span><span class="spec-v">${r[1]}</span></div>`).join('') + falloffRowHTML(w);
@@ -2239,14 +2222,26 @@ function updateArmorySpecs(i){
 function refreshArmoryChips(){
   const rail = document.getElementById('armory-rail');
   rail.innerHTML = '';
-  for(let i=0;i<weapons.length;i++){
-    const w = weapons[i];
-    const chip = document.createElement('button');
-    chip.className = 'armory-chip' + (i === armorySelected ? ' active' : '') + (!unlocked[i] ? ' locked' : '');
-    chip.innerHTML = '<span class="chip-name">' + w.name + '</span>' + (!unlocked[i] ? '<span class="chip-lock">LOCKED</span>' : '');
-    chip.addEventListener('click', ()=>selectArmoryWeapon(i));
-    rail.appendChild(chip);
-  }
+  const groups = [
+    weapons.map((w,i)=>i).filter(i=>weapons[i].cls==='pistol'),
+    weapons.map((w,i)=>i).filter(i=>weapons[i].cls!=='pistol'),
+  ];
+  groups.forEach(g => g.sort((a,b)=>weapons[a].name.localeCompare(weapons[b].name)));
+  groups.forEach((group,gi)=>{
+    if(gi > 0){
+      const sep = document.createElement('div');
+      sep.className = 'armory-separator';
+      rail.appendChild(sep);
+    }
+    for(const i of group){
+      const w = weapons[i];
+      const chip = document.createElement('button');
+      chip.className = 'armory-chip' + (i === armorySelected ? ' active' : '');
+      chip.innerHTML = '<span class="chip-name">' + w.name + '</span>';
+      chip.addEventListener('click', ()=>selectArmoryWeapon(i));
+      rail.appendChild(chip);
+    }
+  });
 }
 function activateArmoryWeapon(i){
   if(armoryModel){
@@ -2334,6 +2329,7 @@ const armoryBtn = document.getElementById('armory-btn');
 const armoryCloseBtn = document.getElementById('armory-close');
 if(armoryBtn) armoryBtn.addEventListener('click', ()=>openArmory());
 if(armoryCloseBtn) armoryCloseBtn.addEventListener('click', ()=>closeArmory());
+if(location.search.includes('armory')) openArmory();
 startBtn.addEventListener('click', ()=>{
   audioInit();
   if(gameOver && won !== undefined && (gameOver)){
