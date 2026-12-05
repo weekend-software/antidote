@@ -1,0 +1,152 @@
+{
+  "modelName": "Pancor_Jackhammer_Block_Model",
+  "units": "meters",
+  "totalParts": 16,
+  "parts": [
+    {
+      "id": 1,
+      "name": "receiver_rear",
+      "label": "Задняя часть корпуса (приклад булл-пап)",
+      "position": { "x": -0.26, "y": 0.0, "z": 0.0 },
+      "size": { "x": 0.24, "y": 0.11, "z": 0.044 },
+      "rotationZ": 0.0,
+      "color": "#262926"
+    },
+    {
+      "id": 2,
+      "name": "buttpad",
+      "label": "Затыльник приклада",
+      "position": { "x": -0.39, "y": -0.01, "z": 0.0 },
+      "size": { "x": 0.025, "y": 0.13, "z": 0.046 },
+      "rotationZ": 0.0,
+      "color": "#141414"
+    },
+    {
+      "id": 3,
+      "name": "drum_magazine",
+      "label": "Барабанный магазин",
+      "position": { "x": -0.08, "y": -0.015, "z": 0.0 },
+      "size": { "x": 0.12, "y": 0.15, "z": 0.095 },
+      "rotationZ": 0.0,
+      "color": "#1c1e1c"
+    },
+    {
+      "id": 4,
+      "name": "top_bridge",
+      "label": "Верхняя перемычка над барабаном",
+      "position": { "x": -0.08, "y": 0.068, "z": 0.0 },
+      "size": { "x": 0.13, "y": 0.024, "z": 0.042 },
+      "rotationZ": 0.0,
+      "color": "#2c302c"
+    },
+    {
+      "id": 5,
+      "name": "handguard_rear_wall",
+      "label": "Задняя стенка цевья (граница с барабаном)",
+      "position": { "x": 0.01, "y": -0.01, "z": 0.0 },
+      "size": { "x": 0.06, "y": 0.115, "z": 0.048 },
+      "rotationZ": 0.0,
+      "color": "#262926"
+    },
+    {
+      "id": 6,
+      "name": "handguard_main",
+      "label": "Цевьё (основной кожух)",
+      "position": { "x": 0.17, "y": 0.0, "z": 0.0 },
+      "size": { "x": 0.26, "y": 0.095, "z": 0.05 },
+      "rotationZ": 0.0,
+      "color": "#2b2f2b"
+    },
+    {
+      "id": 7,
+      "name": "handguard_front_cap",
+      "label": "Передний срез цевья",
+      "position": { "x": 0.31, "y": 0.005, "z": 0.0 },
+      "size": { "x": 0.03, "y": 0.08, "z": 0.044 },
+      "rotationZ": -0.15,
+      "color": "#222522"
+    },
+    {
+      "id": 8,
+      "name": "pistol_grip",
+      "label": "Пистолетная рукоятка (отведена назад)",
+      "position": { "x": 0.13, "y": -0.095, "z": 0.0 },
+      "size": { "x": 0.048, "y": 0.115, "z": 0.036 },
+      "rotationZ": 0.24,
+      "color": "#1a1c1a"
+    },
+    {
+      "id": 9,
+      "name": "handguard_trigger_guard_lower",
+      "label": "Нижняя планка гарды (позади рукоятки к стенке цевья)",
+      "position": { "x": 0.065, "y": -0.13, "z": 0.0 },
+      "size": { "x": 0.125, "y": 0.016, "z": 0.026 },
+      "rotationZ": 0.08,
+      "color": "#1e201e"
+    },
+    {
+      "id": 10,
+      "name": "handguard_trigger_guard_rear",
+      "label": "Вертикальная стойка гарды (стык с задней стенкой цевья)",
+      "position": { "x": 0.01, "y": -0.095, "z": 0.0 },
+      "size": { "x": 0.02, "y": 0.065, "z": 0.028 },
+      "rotationZ": 0.0,
+      "color": "#1e201e"
+    },
+    {
+      "id": 11,
+      "name": "carry_handle_rear_pillar",
+      "label": "Задняя стойка ручки для переноски",
+      "position": { "x": -0.22, "y": 0.085, "z": 0.0 },
+      "size": { "x": 0.045, "y": 0.065, "z": 0.032 },
+      "rotationZ": -0.25,
+      "color": "#262926"
+    },
+    {
+      "id": 12,
+      "name": "carry_handle_top",
+      "label": "Верхняя планка ручки для переноски",
+      "position": { "x": -0.03, "y": 0.115, "z": 0.0 },
+      "size": { "x": 0.36, "y": 0.024, "z": 0.034 },
+      "rotationZ": 0.0,
+      "color": "#2b2f2b"
+    },
+    {
+      "id": 13,
+      "name": "carry_handle_front_pillar",
+      "label": "Передняя стойка ручки для переноски",
+      "position": { "x": 0.15, "y": 0.08, "z": 0.0 },
+      "size": { "x": 0.055, "y": 0.065, "z": 0.032 },
+      "rotationZ": 0.3,
+      "color": "#262926"
+    },
+    {
+      "id": 14,
+      "name": "barrel",
+      "label": "Ствол (выступающая часть)",
+      "position": { "x": 0.36, "y": 0.022, "z": 0.0 },
+      "size": { "x": 0.09, "y": 0.028, "z": 0.028 },
+      "rotationZ": 0.0,
+      "color": "#181818"
+    },
+    {
+      "id": 15,
+      "name": "front_sight_post",
+      "label": "Стойка мушки",
+      "position": { "x": 0.28, "y": 0.062, "z": 0.0 },
+      "size": { "x": 0.022, "y": 0.04, "z": 0.018 },
+      "rotationZ": 0.0,
+      "color": "#222522"
+    },
+    {
+      "id": 16,
+      "name": "red_phosphor_dot",
+      "label": "Красная фосфорная точка",
+      "position": { "x": 0.268, "y": 0.074, "z": 0.0 },
+      "size": { "x": 0.006, "y": 0.006, "z": 0.006 },
+      "rotationZ": 0.0,
+      "color": "#ff2222",
+      "emissive": "#ff0000"
+    }
+  ]
+}
