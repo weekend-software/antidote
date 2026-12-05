@@ -1,0 +1,142 @@
+{
+  "modelName": "FN_FAL_Block_Model",
+  "units": "meters",
+  "totalParts": 15,
+  "parts": [
+    {
+      "id": 1,
+      "name": "upper_receiver",
+      "label": "Верхняя ствольная коробка",
+      "position": { "x": 0.0, "y": 0.015, "z": 0.0 },
+      "size": { "x": 0.26, "y": 0.042, "z": 0.036 },
+      "rotationZ": 0.0,
+      "color": "#262626"
+    },
+    {
+      "id": 2,
+      "name": "lower_receiver",
+      "label": "Нижняя ствольная коробка",
+      "position": { "x": -0.025, "y": -0.022, "z": 0.0 },
+      "size": { "x": 0.21, "y": 0.034, "z": 0.034 },
+      "rotationZ": 0.0,
+      "color": "#2d2d2d"
+    },
+    {
+      "id": 3,
+      "name": "barrel",
+      "label": "Удлиненный ствол",
+      "position": { "x": 0.345, "y": 0.022, "z": 0.0 },
+      "size": { "x": 0.43, "y": 0.018, "z": 0.018 },
+      "rotationZ": 0.0,
+      "color": "#1f1f1f"
+    },
+    {
+      "id": 4,
+      "name": "gas_system",
+      "label": "Газовый блок и трубка",
+      "position": { "x": 0.275, "y": 0.042, "z": 0.0 },
+      "size": { "x": 0.29, "y": 0.016, "z": 0.016 },
+      "rotationZ": 0.0,
+      "color": "#242424"
+    },
+    {
+      "id": 5,
+      "name": "handguard",
+      "label": "Цевье",
+      "position": { "x": 0.265, "y": 0.012, "z": 0.0 },
+      "size": { "x": 0.27, "y": 0.046, "z": 0.042 },
+      "rotationZ": 0.0,
+      "color": "#5c3a21"
+    },
+    {
+      "id": 6,
+      "name": "stock_upper",
+      "label": "Верхний гребень приклада",
+      "position": { "x": -0.265, "y": 0.014, "z": 0.0 },
+      "size": { "x": 0.27, "y": 0.038, "z": 0.036 },
+      "rotationZ": 0.0,
+      "color": "#5c3a21"
+    },
+    {
+      "id": 7,
+      "name": "stock_lower",
+      "label": "Нижняя скошенная часть приклада",
+      "position": { "x": -0.268, "y": -0.016, "z": 0.0 },
+      "size": { "x": 0.265, "y": 0.048, "z": 0.035 },
+      "rotationZ": 0.14,
+      "color": "#5c3a21"
+    },
+    {
+      "id": 8,
+      "name": "buttplate",
+      "label": "Затыльник приклада",
+      "position": { "x": -0.402, "y": -0.022, "z": 0.0 },
+      "size": { "x": 0.012, "y": 0.112, "z": 0.038 },
+      "rotationZ": 0.05,
+      "color": "#1a1a1a"
+    },
+    {
+      "id": 9,
+      "name": "pistol_grip",
+      "label": "Пистолетная рукоятка",
+      "position": { "x": -0.095, "y": -0.088, "z": 0.0 },
+      "size": { "x": 0.042, "y": 0.11, "z": 0.032 },
+      "rotationZ": -0.28,
+      "color": "#5c3a21"
+    },
+    {
+      "id": 10,
+      "name": "magazine",
+      "label": "Магазин на 20 патронов",
+      "position": { "x": 0.045, "y": -0.105, "z": 0.0 },
+      "size": { "x": 0.068, "y": 0.155, "z": 0.028 },
+      "rotationZ": 0.12,
+      "color": "#262626"
+    },
+    {
+      "id": 11,
+      "name": "trigger_guard",
+      "label": "Спусковая скоба и крючок",
+      "position": { "x": -0.045, "y": -0.052, "z": 0.0 },
+      "size": { "x": 0.048, "y": 0.026, "z": 0.014 },
+      "rotationZ": 0.0,
+      "color": "#1f1f1f"
+    },
+    {
+      "id": 12,
+      "name": "front_sight",
+      "label": "Мушка с намушником",
+      "position": { "x": 0.405, "y": 0.062, "z": 0.0 },
+      "size": { "x": 0.022, "y": 0.028, "z": 0.018 },
+      "rotationZ": 0.0,
+      "color": "#1a1a1a"
+    },
+    {
+      "id": 13,
+      "name": "rear_sight",
+      "label": "Диоптрический целик",
+      "position": { "x": -0.11, "y": 0.048, "z": 0.0 },
+      "size": { "x": 0.026, "y": 0.024, "z": 0.022 },
+      "rotationZ": 0.0,
+      "color": "#1a1a1a"
+    },
+    {
+      "id": 14,
+      "name": "charging_handle",
+      "label": "Рукоятка взведения",
+      "position": { "x": 0.055, "y": 0.018, "z": 0.024 },
+      "size": { "x": 0.024, "y": 0.016, "z": 0.016 },
+      "rotationZ": 0.0,
+      "color": "#1a1a1a"
+    },
+    {
+      "id": 15,
+      "name": "carry_handle",
+      "label": "Ручка для переноски",
+      "position": { "x": 0.115, "y": 0.056, "z": 0.018 },
+      "size": { "x": 0.085, "y": 0.022, "z": 0.016 },
+      "rotationZ": 0.0,
+      "color": "#262626"
+    }
+  ]
+}
