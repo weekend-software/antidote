@@ -1194,15 +1194,15 @@ function buildWeaponModel(idx){
     // Front Sight Aiming Dot (user-facing, on rear face of post)
     box(8.16, 2.45, -0.07, 8.2, 2.6, 0.07, new THREE.MeshBasicMaterial({ color:0x44ff44 }));
     // Reciprocating Rear Slide
-    box(-4.5, 0.5, -0.85, 1, 2.2, 0.85, slideMat);
+    box(-4.5, 0.5, -0.85, 1, 2.5, 0.85, slideMat); // +0.3mm up (50% of 0.6mm sight height)
     // Lower Frame / Dust Cover
-    box(-4.5, -0.8, -0.9, 8.5, 0.5, 0.9, dustMat);
+    box(-5.02, -0.8, -0.9, 8.5, 0.5, 0.9, dustMat); // 4% rearward extension
     // Pistol Grip (12° backward angle)
     prism({x:-4.15,y:-0.8}, {x:-1.0,y:-0.8}, {x:-5.15,y:-5.5}, {x:-2.0,y:-5.5}, 0.9, wetAsphalt);
     // Magazine Baseplate
     prism({x:-5.35,y:-5.5}, {x:-1.8,y:-5.5}, {x:-5.5,y:-6.2}, {x:-1.95,y:-6.2}, 0.95, baseplateMat);
     // Trigger Guard
-    box(-1, -2.2, -0.45, 1.8, -0.8, 0.45, guardMat);
+    box(-4.0, -2.2, -0.45, 1.8, -0.8, 0.45, guardMat); // extended back — bottom edge submerged in the grip
     gun.rotation.y = Math.PI/2;   // +x (forward) -> -z (camera forward)
     gun.scale.set(0.05, 0.05, 0.05);
   } else if(idx===1){ // FN P90 — black, red-dot sight (shotgun kept in code, replaced for now)
