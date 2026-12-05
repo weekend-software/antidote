@@ -1323,24 +1323,24 @@ function buildWeaponModel(idx){
     const magShape = new THREE.Shape();
     magShape.moveTo(0.055, -0.095);
     magShape.lineTo(0.125, -0.095);
-    magShape.lineTo(0.150, -0.180);
-    magShape.lineTo(0.168, -0.275);
-    magShape.lineTo(0.180, -0.360);
-    magShape.lineTo(0.105, -0.360);
-    magShape.lineTo(0.088, -0.275);
-    magShape.lineTo(0.070, -0.180);
+    magShape.lineTo(0.148, -0.175);
+    magShape.lineTo(0.165, -0.245);
+    magShape.lineTo(0.172, -0.307);
+    magShape.lineTo(0.103, -0.307);
+    magShape.lineTo(0.086, -0.245);
+    magShape.lineTo(0.068, -0.175);
     magShape.closePath();
-    const magGeo = new THREE.ExtrudeGeometry(magShape, { depth: 0.050, bevelEnabled: false });
-    magGeo.translate(0, 0, -0.025);
+    const magGeo = new THREE.ExtrudeGeometry(magShape, { depth: 0.060, bevelEnabled: false });
+    magGeo.translate(0, 0, -0.030);
     gun.add(new THREE.Mesh(magGeo, dark));
-    box(0.098, -0.378, -0.027, 0.190, -0.350, 0.027, polymer); // baseplate
+    box(0.092, -0.325, -0.032, 0.185, -0.297, 0.032, polymer); // baseplate
     // barrel cover (handguard + gas tube cover) — elongated forward, attached to the receiver front
     box(0.125, -0.035, -0.028, 0.5705, 0.0175, 0.028, polymer);
     box(0.125, 0.0175, -0.022, 0.5705, 0.045, 0.022, dark);
     // barrel — single-size tube, protruding from the cover
     box(0.40, 0.0, -0.013, 0.78, 0.022, 0.013, steel);
     // rear sight (on the dust cover)
-    box(0.125, 0.057, -0.015, 0.155, 0.075, 0.015, sightMat);
+    box(0.075, 0.057, -0.015, 0.105, 0.075, 0.015, sightMat);
     // small front sight at the end of the barrel cover
     box(0.545, 0.045, -0.007, 0.5705, 0.068, 0.007, sightMat);
     // white phosphor dot on the rear face of the front sight
