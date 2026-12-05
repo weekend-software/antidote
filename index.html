@@ -28,10 +28,6 @@
   #hud-top { position:absolute; top:14px; left:50%; transform:translateX(-50%); text-align:center; text-shadow:0 0 6px #000,0 0 2px #000; }
   #objective { font-size:14px; letter-spacing:2px; color:#9fd48a; text-transform:uppercase; }
   #distance { font-size:20px; font-weight:bold; color:#e8f5dd; margin-top:4px; }
-  #healthbar-wrap { position:absolute; bottom:24px; left:24px; width:240px; }
-  #healthbar-label { font-size:12px; letter-spacing:2px; margin-bottom:4px; color:#e0a0a0; text-shadow:0 0 4px #000; }
-  #healthbar { height:16px; background:#2a0d0d; border:1px solid #5a2020; box-shadow:0 0 8px #000; }
-  #healthbar-fill { height:100%; width:100%; background:linear-gradient(90deg,#a01818,#e04848); transition:width .15s; }
   #weapon-blocks { position:absolute; right:24px; bottom:24px; display:flex; flex-direction:column; gap:8px; }
   .wblock { position:relative; width:190px; min-height:96px; background:rgba(28,34,28,0.2); border:1px solid #2e332f; padding:8px 9px 10px; text-align:left; transition:background .2s, border-color .2s, box-shadow .2s; }
   .wblock.active { background:rgba(60,100,40,0.2); border-color:#d8ffb0; box-shadow:0 0 14px rgba(150,255,120,.4); }
@@ -75,7 +71,7 @@
     background:radial-gradient(ellipse at center, rgba(90,0,0,.55) 0%, rgba(40,0,0,.85) 60%, rgba(10,0,0,.97) 100%); }
   #death-overlay.show { opacity:1; }
   #portrait-row { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); display:flex; align-items:flex-end; gap:18px; z-index:6; pointer-events:none; }
-  #head-box { position:static; width:150px; height:150px; z-index:6; pointer-events:none;
+  #head-box { position:relative; width:150px; height:150px; z-index:6; pointer-events:none;
     background:radial-gradient(circle at 50% 45%, #151818 0%, #070808 75%);
     border:1px solid #2a332a; border-radius:14px; box-shadow:0 0 18px rgba(0,0,0,.7), inset 0 0 20px rgba(0,0,0,.6);
     display:flex; align-items:center; justify-content:center; overflow:hidden; }
@@ -88,16 +84,17 @@
   .friend-head canvas { width:100% !important; height:100% !important; }
   .friend-blood { position:absolute; inset:0; border-radius:14px; pointer-events:none; opacity:0;
     background:radial-gradient(circle at 50% 52%, rgba(0,0,0,0) 20%, rgba(120,10,10,0.9) 100%); }
-  .friend-healthbar { position:absolute; bottom:6px; left:10px; right:10px; height:7px; z-index:2;
+  .friend-healthbar { position:absolute; bottom:6px; left:10%; right:10%; height:7px; z-index:2;
     background:#101410; border:1px solid #2a332a; border-radius:4px; overflow:hidden; }
-  .friend-healthbar-fill { height:100%; width:100%; background:linear-gradient(90deg,#2a8a3a,#6fd45a); transition:width .2s; }
+  .friend-healthbar-fill { height:100%; width:100%; background:linear-gradient(90deg,#a01818,#e04848); transition:width .2s; }
+  #head-box .friend-healthbar { bottom:8px; border-radius:5px; }
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="portrait-row">
   <div class="friend-head" data-agent="0" style="display:none"><canvas id="friend-canvas-0" width="150" height="150"></canvas><div class="friend-blood"></div><div class="friend-healthbar"><div class="friend-healthbar-fill"></div></div></div>
-  <div id="head-box" style="display:none"><canvas id="head-canvas" width="150" height="150"></canvas><div id="head-blood"></div></div>
+  <div id="head-box" style="display:none"><canvas id="head-canvas" width="150" height="150"></canvas><div id="head-blood"></div><div class="friend-healthbar"><div id="player-healthbar-fill" class="friend-healthbar-fill"></div></div></div>
   <div class="friend-head" data-agent="1" style="display:none"><canvas id="friend-canvas-1" width="150" height="150"></canvas><div class="friend-blood"></div><div class="friend-healthbar"><div class="friend-healthbar-fill"></div></div></div>
 </div>
 <div id="hud">
@@ -111,10 +108,6 @@
     <div id="distance">1000 m</div>
   </div>
   <div id="msg"></div>
-  <div id="healthbar-wrap">
-    <div id="healthbar-label">HEALTH</div>
-    <div id="healthbar"><div id="healthbar-fill"></div></div>
-  </div>
   <div id="weapon-blocks"></div>
 </div>
 <div id="progress-bar">
@@ -2536,7 +2529,7 @@ function animate(){
     ringEl.classList.remove('show');
   }
   // ---- HUD
-  document.getElementById('healthbar-fill').style.width = Math.max(0, health) + '%';
+  document.getElementById('player-healthbar-fill').style.width = Math.max(0, health) + '%';
   updateObjective();
   if(msgTimer > 0){ msgTimer -= dt; if(msgTimer <= 0) msgEl.style.opacity = 0; }
   // ---- lamp strip light change
@@ -2676,7 +2669,7 @@ function animate(){
     if(fillEl){
       const hpPct = Math.max(0, fh.agent.userData.hp / fh.agent.userData.maxHp * 100);
       fillEl.style.width = hpPct + '%';
-      fillEl.style.background = hpPct > 50 ? 'linear-gradient(90deg,#2a8a3a,#6fd45a)' : (hpPct > 25 ? 'linear-gradient(90deg,#8a7a2a,#d4c44a)' : 'linear-gradient(90deg,#8a2a1a,#d44a3a)');
+      fillEl.style.background = 'linear-gradient(90deg,#a01818,#e04848)';
     }
   }
 
