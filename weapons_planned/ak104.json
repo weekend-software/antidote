@@ -1,0 +1,152 @@
+{
+  "modelName": "AK_104_EVO_Suppressor_Block_Model",
+  "units": "meters",
+  "totalParts": 16,
+  "parts": [
+    {
+      "id": 1,
+      "name": "receiver",
+      "label": "Ствольная коробка",
+      "position": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "size": { "x": 0.25, "y": 0.055, "z": 0.034 },
+      "rotationZ": 0.0,
+      "color": "#262626"
+    },
+    {
+      "id": 2,
+      "name": "dust_cover",
+      "label": "Крышка ствольной коробки",
+      "position": { "x": 0.0, "y": 0.038, "z": 0.0 },
+      "size": { "x": 0.24, "y": 0.022, "z": 0.032 },
+      "rotationZ": 0.0,
+      "color": "#2f2f2f"
+    },
+    {
+      "id": 3,
+      "name": "stock_hinge",
+      "label": "Шарнирный узел приклада АК-ЭВО",
+      "position": { "x": -0.145, "y": 0.008, "z": 0.0 },
+      "size": { "x": 0.045, "y": 0.044, "z": 0.034 },
+      "rotationZ": 0.0,
+      "color": "#1c1c1c"
+    },
+    {
+      "id": 4,
+      "name": "stock_evo_beam",
+      "label": "Телескопическая верхняя балка АК-ЭВО",
+      "position": { "x": -0.28, "y": 0.014, "z": 0.0 },
+      "size": { "x": 0.23, "y": 0.032, "z": 0.03 },
+      "rotationZ": 0.0,
+      "color": "#222422"
+    },
+    {
+      "id": 5,
+      "name": "stock_evo_buttpad",
+      "label": "Скошенный затыльник-пятка АК-ЭВО",
+      "position": { "x": -0.39, "y": -0.042, "z": 0.0 },
+      "size": { "x": 0.042, "y": 0.135, "z": 0.034 },
+      "rotationZ": -0.14,
+      "color": "#161616"
+    },
+    {
+      "id": 6,
+      "name": "pistol_grip",
+      "label": "Пистолетная рукоятка",
+      "position": { "x": -0.1, "y": -0.095, "z": 0.0 },
+      "size": { "x": 0.042, "y": 0.11, "z": 0.028 },
+      "rotationZ": 0.3,
+      "color": "#1a1a1a"
+    },
+    {
+      "id": 7,
+      "name": "magazine_upper",
+      "label": "Магазин 7.62x39 (верхняя секция)",
+      "position": { "x": 0.075, "y": -0.09, "z": 0.0 },
+      "size": { "x": 0.068, "y": 0.13, "z": 0.028 },
+      "rotationZ": -0.22,
+      "color": "#1e1e1e"
+    },
+    {
+      "id": 8,
+      "name": "magazine_lower",
+      "label": "Магазин 7.62x39 (нижняя изогнутая секция)",
+      "position": { "x": 0.115, "y": -0.2, "z": 0.0 },
+      "size": { "x": 0.068, "y": 0.125, "z": 0.028 },
+      "rotationZ": -0.45,
+      "color": "#1e1e1e"
+    },
+    {
+      "id": 9,
+      "name": "handguard_lower",
+      "label": "Цевьё (нижняя часть)",
+      "position": { "x": 0.22, "y": -0.008, "z": 0.0 },
+      "size": { "x": 0.19, "y": 0.044, "z": 0.036 },
+      "rotationZ": 0.0,
+      "color": "#1f1f1f"
+    },
+    {
+      "id": 10,
+      "name": "gas_tube_cover",
+      "label": "Накладка газовой трубки",
+      "position": { "x": 0.215, "y": 0.032, "z": 0.0 },
+      "size": { "x": 0.175, "y": 0.024, "z": 0.028 },
+      "rotationZ": 0.0,
+      "color": "#242424"
+    },
+    {
+      "id": 11,
+      "name": "rear_sight_block",
+      "label": "Колодка прицельной планки (целик)",
+      "position": { "x": 0.135, "y": 0.052, "z": 0.0 },
+      "size": { "x": 0.035, "y": 0.02, "z": 0.022 },
+      "rotationZ": 0.0,
+      "color": "#2b2b2b"
+    },
+    {
+      "id": 12,
+      "name": "barrel",
+      "label": "Укороченный ствол АК-104",
+      "position": { "x": 0.36, "y": 0.008, "z": 0.0 },
+      "size": { "x": 0.1, "y": 0.018, "z": 0.018 },
+      "rotationZ": 0.0,
+      "color": "#333333"
+    },
+    {
+      "id": 13,
+      "name": "gas_block_front_sight",
+      "label": "Газовая камера, совмещённая со стойкой мушки",
+      "position": { "x": 0.35, "y": 0.036, "z": 0.0 },
+      "size": { "x": 0.032, "y": 0.046, "z": 0.02 },
+      "rotationZ": -0.18,
+      "color": "#282828"
+    },
+    {
+      "id": 14,
+      "name": "phosphor_dot",
+      "label": "Фосфорная точка на мушке",
+      "position": { "x": 0.332, "y": 0.052, "z": 0.0 },
+      "size": { "x": 0.006, "y": 0.006, "z": 0.006 },
+      "rotationZ": 0.0,
+      "color": "#39ff14",
+      "emissive": "#00ff00"
+    },
+    {
+      "id": 15,
+      "name": "suppressor_mount",
+      "label": "Муфта крепления глушителя",
+      "position": { "x": 0.425, "y": 0.008, "z": 0.0 },
+      "size": { "x": 0.03, "y": 0.03, "z": 0.03 },
+      "rotationZ": 0.0,
+      "color": "#1c1c1c"
+    },
+    {
+      "id": 16,
+      "name": "suppressor_body",
+      "label": "Корпус глушителя (ПБС / ТГП-А)",
+      "position": { "x": 0.54, "y": 0.008, "z": 0.0 },
+      "size": { "x": 0.2, "y": 0.042, "z": 0.042 },
+      "rotationZ": 0.0,
+      "color": "#181818"
+    }
+  ]
+}

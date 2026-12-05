@@ -1,0 +1,79 @@
+{
+  "modelName": "HK_MK23_Block_Model",
+  "units": "meters",
+  "totalParts": 8,
+  "parts": [
+    {
+      "id": 1,
+      "name": "slide",
+      "label": "Массивный кожух-затвор",
+      "position": { "x": 0.01, "y": 0.032, "z": 0.0 },
+      "size": { "x": 0.225, "y": 0.034, "z": 0.034 },
+      "rotationZ": 0.0,
+      "color": "#26282a"
+    },
+    {
+      "id": 2,
+      "name": "frame",
+      "label": "Полимерная рамка с подствольной направляющей",
+      "position": { "x": 0.005, "y": 0.006, "z": 0.0 },
+      "size": { "x": 0.215, "y": 0.022, "z": 0.032 },
+      "rotationZ": 0.0,
+      "color": "#1a1b1c"
+    },
+    {
+      "id": 3,
+      "name": "grip",
+      "label": "Рукоятка пистолета",
+      "position": { "x": -0.068, "y": -0.055, "z": 0.0 },
+      "size": { "x": 0.054, "y": 0.115, "z": 0.033 },
+      "rotationZ": 0.22,
+      "color": "#18191a"
+    },
+    {
+      "id": 4,
+      "name": "magazine_baseplate",
+      "label": "Пятка магазина",
+      "position": { "x": -0.082, "y": -0.114, "z": 0.0 },
+      "size": { "x": 0.058, "y": 0.014, "z": 0.034 },
+      "rotationZ": 0.22,
+      "color": "#121314"
+    },
+    {
+      "id": 5,
+      "name": "trigger_guard_front",
+      "label": "Передняя стойка спусковой скобы",
+      "position": { "x": 0.028, "y": -0.018, "z": 0.0 },
+      "size": { "x": 0.012, "y": 0.028, "z": 0.016 },
+      "rotationZ": -0.15,
+      "color": "#1a1b1c"
+    },
+    {
+      "id": 6,
+      "name": "trigger_guard_bottom",
+      "label": "Нижняя планка спусковой скобы",
+      "position": { "x": -0.008, "y": -0.031, "z": 0.0 },
+      "size": { "x": 0.068, "y": 0.01, "z": 0.016 },
+      "rotationZ": 0.0,
+      "color": "#1a1b1c"
+    },
+    {
+      "id": 7,
+      "name": "threaded_barrel",
+      "label": "Выступающий резьбовой ствол",
+      "position": { "x": 0.132, "y": 0.032, "z": 0.0 },
+      "size": { "x": 0.024, "y": 0.016, "z": 0.016 },
+      "rotationZ": 0.0,
+      "color": "#383a3d"
+    },
+    {
+      "id": 8,
+      "name": "front_sight",
+      "label": "Высокая тактическая мушка",
+      "position": { "x": 0.108, "y": 0.053, "z": 0.0 },
+      "size": { "x": 0.014, "y": 0.01, "z": 0.006 },
+      "rotationZ": 0.0,
+      "color": "#141414"
+    }
+  ]
+}
