@@ -1641,7 +1641,6 @@ function fire(){
           zombie.userData.willRevive = false; // shooting the fallen — no revival
           if(wasRevivable){
             if(!bloodSpawned){ spawnBlood(hit.point); bloodSpawned = true; }
-            zombie.userData.flash = 0.12; // red blink — same as hitting a living zombie
           }
         } else {
           const isHeadshot = !!hit.object.userData.isHead;
@@ -1743,7 +1742,6 @@ function damageZombie(z, dmg, isHeadshot = false){
   z.userData.hp -= dmg;
   if(z.userData.boss) z.userData.alerted = true;
   sfxZombieGroan();
-  z.userData.flash = 0.12;
   if(z.userData.hp <= 0 && !z.userData.dead){
     z.userData.dead = true; z.userData.fall = 0.0001; z.userData.deadTime = 0;
     z.userData.willRevive = isHeadshot ? false : (!z.userData.boss && !z.userData.revived && Math.random() < 0.4);
@@ -2170,13 +2168,6 @@ function animate(){
     const u = z.userData;
     if(u.dead){
       // dead zombie looks normal — except when hit just now (blood + red blink)
-      if(u.flash > 0){
-        u.flash -= dt;
-        z.traverse(o=>{ if(o.isMesh && o.material && o.material.emissive){ o.material.emissive.setHex(0xaa2211); o.material.emissiveIntensity = 2.5; } });
-        if(u.flash <= 0) z.traverse(o=>{ if(o.isMesh && o.material && o.material.emissive) o.material.emissiveIntensity = 0; });
-      } else {
-        z.traverse(o=>{ if(o.isMesh && o.material && o.material.emissive) o.material.emissiveIntensity = 0; });
-      }
       u.deadTime = (u.deadTime || 0) + dt;
       if(u.fall < 1){
         u.fall += dt * 2.4;
@@ -2199,7 +2190,6 @@ function animate(){
             u.dead = false;
             u.reviveT = 0;
             u.hp = Math.max(1, Math.round(u.maxHp * 0.5));
-            u.flash = 0.12;
             showMsg('Zombie revived!');
           } else {
             // sink slowly under the ground
@@ -2218,12 +2208,6 @@ function animate(){
       z.position.y = rf * 0.18;
       if(u.reviveT >= 1){ z.rotation.x = 0; z.position.y = 0; delete u.reviveT; }
       continue; // freeze the zombie while it stands back up
-    }
-    // flash on hit
-    if(u.flash > 0){
-      u.flash -= dt;
-      z.traverse(o=>{ if(o.isMesh && o.material && o.material.emissive){ o.material.emissive.setHex(0xaa2211); o.material.emissiveIntensity = 2.5; } });
-      if(u.flash <= 0) z.traverse(o=>{ if(o.isMesh && o.material && o.material.emissive) o.material.emissiveIntensity = 0; });
     }
     // nearest opponent — player or alive friendly agent
     let nearestX = player.x, nearestZ = player.z, nearestDist = Infinity, nearestAgent = null;
