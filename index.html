@@ -1287,42 +1287,69 @@ function buildWeaponModel(idx){
     box(14.16, 2.15, -0.07, 14.2, 2.3, 0.07, new THREE.MeshBasicMaterial({ color:0xf0f8ec }));
     gun.rotation.y = Math.PI/2;   // +x (forward) -> -z (camera forward)
     gun.scale.set(0.055, 0.055, 0.055);
-  } else if(idx===5){ // Saiga 12K — direct rebuild from weapons_planned/saiga12k.json (units: m)
+  } else if(idx===5){ // Saiga 12K — hybrid: JSON layout (weapons_planned/saiga12k.json) + manual corrections
     gun = new THREE.Group();
-    // [x, y, z, sx, sy, sz, rotZ, color] — verbatim from the json
-    const SAIGA = [
-      [ 0.00,  0.00, 0, 0.26,  0.060, 0.036,  0.00, 0x2b2b2b], // receiver
-      [ 0.00,  0.04, 0, 0.25,  0.025, 0.034,  0.00, 0x333333], // dust cover
-      [-0.22, -0.01, 0, 0.18,  0.045, 0.030, -0.08, 0x1e1e1e], // stock neck
-      [-0.42, -0.04, 0, 0.24,  0.095, 0.032, -0.08, 0x1e1e1e], // stock body
-      [-0.56, -0.05, 0, 0.04, 0.115, 0.034, -0.08, 0x111111], // buttpad
-      [-0.12, -0.11, 0, 0.045, 0.120, 0.030,  0.32, 0x1a1a1a], // pistol grip
-      [ 0.08, -0.06, 0, 0.085, 0.060, 0.038,  0.00, 0x242424], // mag well
-      [ 0.10, -0.16, 0, 0.075, 0.140, 0.032, -0.18, 0x1c1c1c], // magazine upper
-      [ 0.13, -0.28, 0, 0.075, 0.120, 0.032, -0.28, 0x1c1c1c], // magazine lower
-      [ 0.28, -0.01, 0, 0.28,  0.055, 0.040,  0.00, 0x1e1e1e], // handguard
-      [ 0.28,  0.04, 0, 0.26,  0.025, 0.030,  0.00, 0x222222], // gas tube cover
-      [ 0.52,  0.01, 0, 0.22,  0.022, 0.022,  0.00, 0x3a3a3a], // barrel
-      [ 0.72,  0.01, 0, 0.18,  0.026, 0.026,  0.00, 0x2b2b2b], // muzzle
-      [ 0.14,  0.06, 0, 0.03,  0.018, 0.018,  0.00, 0x252525], // rear sight
-      [ 0.68,  0.05, 0, 0.02,  0.055, 0.016,  0.00, 0x252525]  // front sight post
-    ];
-    const matCache = {};
-    for(const [x,y,z,sx,sy,sz,rz,col] of SAIGA){
-      const key = col + ':' + rz;
-      const mat = matCache[key] || (matCache[key] = new THREE.MeshStandardMaterial({ color:col, roughness:0.7, metalness:0.35 }));
-      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
-      m.position.set(x, y, z);
-      m.rotation.z = rz;
-      gun.add(m);
-    }
-    // white phosphor dot on the front sight (emissive)
-    const dotMat = new THREE.MeshBasicMaterial({ color:0xe0ffff });
-    const dot = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.006, 0.006), dotMat);
-    dot.position.set(0.664, 0.066, 0);
-    gun.add(dot);
+    const gunmetal = new THREE.MeshStandardMaterial({ color:0x2b2b2b, roughness:0.45, metalness:0.6 });
+    const steel    = new THREE.MeshStandardMaterial({ color:0x3a3a3a, roughness:0.42, metalness:0.7 });
+    const dark     = new THREE.MeshStandardMaterial({ color:0x171717, roughness:0.85, metalness:0.15 });
+    const polymer  = new THREE.MeshStandardMaterial({ color:0x1e1e1e, roughness:0.88, metalness:0.05 });
+    const sightMat = new THREE.MeshStandardMaterial({ color:0x141414, roughness:0.7, metalness:0.0 });
+    const box = (x0,y0,z0,x1,y1,z1,mat)=>{
+      const m = new THREE.Mesh(new THREE.BoxGeometry(x1-x0, y1-y0, z1-z0), mat);
+      m.position.set((x0+x1)/2, (y0+y1)/2, (z0+z1)/2);
+      gun.add(m); return m;
+    };
+    const prism = (top0, top1, bot1, bot0, zHalf, mat)=>{
+      const shape = new THREE.Shape();
+      shape.moveTo(top0.x, top0.y); shape.lineTo(top1.x, top1.y);
+      shape.lineTo(bot1.x, bot1.y); shape.lineTo(bot0.x, bot0.y); shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: zHalf*2, bevelEnabled: false });
+      geo.translate(0, 0, -zHalf);
+      const m = new THREE.Mesh(geo, mat); gun.add(m); return m;
+    };
+    // receiver + dust cover (JSON positions, widened to real gun width)
+    box(-0.13, -0.03, -0.025, 0.13, 0.03, 0.025, gunmetal);
+    box(-0.125, 0.03, -0.023, 0.125, 0.055, 0.023, dark);
+    // stock (one continuous profile ending at the buttpad)
+    prism({x:-0.125,y:0.025}, {x:-0.56,y:0.0}, {x:-0.56,y:-0.105}, {x:-0.125,y:-0.03}, 0.021, polymer);
+    box(-0.585, -0.115, -0.024, -0.555, 0.012, 0.024, dark); // buttpad
+    // pistol grip (angled backward, attached to the receiver bottom)
+    prism({x:-0.10,y:-0.03}, {x:-0.06,y:-0.03}, {x:-0.105,y:-0.17}, {x:-0.145,y:-0.17}, 0.019, polymer);
+    // trigger guard
+    box(-0.115, -0.10, -0.018, 0.055, -0.075, 0.018, gunmetal);
+    // magazine well, attached to the receiver bottom
+    box(0.035, -0.09, -0.03, 0.125, -0.03, 0.03, dark);
+    // AK-style banana magazine — one continuous extruded profile (forward-curving)
+    const magShape = new THREE.Shape();
+    magShape.moveTo(0.055, -0.09);
+    magShape.lineTo(0.120, -0.09);
+    magShape.lineTo(0.145, -0.18);
+    magShape.lineTo(0.160, -0.27);
+    magShape.lineTo(0.170, -0.35);
+    magShape.lineTo(0.100, -0.35);
+    magShape.lineTo(0.085, -0.27);
+    magShape.lineTo(0.070, -0.18);
+    magShape.closePath();
+    const magGeo = new THREE.ExtrudeGeometry(magShape, { depth: 0.044, bevelEnabled: false });
+    magGeo.translate(0, 0, -0.022);
+    gun.add(new THREE.Mesh(magGeo, dark));
+    box(0.092, -0.368, -0.024, 0.185, -0.342, 0.024, polymer); // baseplate
+    // handguard, gas tube cover (attached to the receiver front)
+    box(0.125, -0.0375, -0.025, 0.42, 0.0175, 0.025, polymer);
+    box(0.15, 0.0275, -0.019, 0.41, 0.0525, 0.019, dark);
+    // barrel + muzzle (JSON positions)
+    box(0.41, -0.001, -0.015, 0.63, 0.021, 0.015, steel);
+    box(0.63, -0.003, -0.017, 0.81, 0.023, 0.017, gunmetal);
+    // rear sight (on the dust cover)
+    box(0.125, 0.055, -0.015, 0.155, 0.075, 0.015, sightMat);
+    // front sight post (attached to the muzzle/barrel top)
+    box(0.665, 0.021, -0.008, 0.695, 0.08, 0.008, sightMat);
+    // white phosphor dot on the rear face of the front post (visible to the player)
+    box(0.659, 0.066, -0.004, 0.665, 0.072, 0.004, new THREE.MeshBasicMaterial({ color:0xe0ffff }));
+    // charging handle on the right side
+    box(0.09, 0.005, 0.025, 0.12, 0.02, 0.038, steel);
     gun.rotation.y = Math.PI/2;   // +x (forward) -> -z (camera forward)
-    gun.scale.set(1.0, 1.0, 1.0);
+    gun.scale.set(1.1, 1.1, 1.1);
   }
   gun.position.set(0, 0, 0);
   return gun;
