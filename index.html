@@ -885,7 +885,7 @@ function makeZombie(x, z, glowEyes = false){
   const legR = legL.clone(); legR.position.x = (lv.w*0.8); legR.userData.part = 'legR'; inner.add(legR);
   g.position.set(x, 0, z);
   const hp = 8 + Math.random()*4;
-  g.userData = { torso, head, eyes: eyeMeshes, armL, armR, legL, legR, hp, maxHp: hp, dead:false, fall:0, revived:false, willRevive:false, phase: Math.random()*Math.PI*2, speed: 0.9 * (1 + Math.random() * 0.2), id: Math.random() };
+  g.userData = { torso, head, eyes: eyeMeshes, armL, armR, legL, legR, legH: lv.h, hp, maxHp: hp, dead:false, fall:0, revived:false, willRevive:false, phase: Math.random()*Math.PI*2, speed: 0.9 * (1 + Math.random() * 0.2), id: Math.random() };
   g.traverse(o=>{ if(o.isMesh) o.userData.zombie = g; });
   scene.add(g);
   zombies.push(g);
@@ -2332,6 +2332,10 @@ function animate(){
         if(u.legL) u.legL.rotation.x += (0 - u.legL.rotation.x) * Math.min(1, dt * 6);
         if(u.legR) u.legR.rotation.x += (0 - u.legR.rotation.x) * Math.min(1, dt * 6);
       }
+    }
+    // both legs gone — walk on the torso: sink by the leg height
+    if(!u.dead && !u.legL && !u.legR && u.legH != null){
+      z.position.y = -u.legH + Math.abs(Math.sin(u.phase)) * 0.05;
     }
   }
   zombieAttackT -= dt;
