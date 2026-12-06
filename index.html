@@ -362,6 +362,20 @@ function sfxMetal(){
   const g=AC.createGain(); g.gain.setValueAtTime(0.6*vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.08);
   s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t);
 }
+
+function sfxClick(){
+  if(!AC) return; const t=AC.currentTime + 0.04; // slightly after the shot so it's audible
+  // short mechanical latch — crisp noise burst + tiny high tick
+  const b=AC.createBuffer(1, AC.sampleRate*0.03, AC.sampleRate); const d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const s=AC.createBufferSource(); s.buffer=b;
+  const f=AC.createBiquadFilter(); f.type='highpass'; f.frequency.value=2500;
+  const g=AC.createGain(); g.gain.setValueAtTime(0.6,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.03);
+  s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t);
+  const o=AC.createOscillator(); o.type='square'; o.frequency.setValueAtTime(2000,t);
+  const og=AC.createGain(); og.gain.setValueAtTime(0.18,t); og.gain.exponentialRampToValueAtTime(0.001,t+0.025);
+  o.connect(og); og.connect(AC.destination); o.start(t); o.stop(t+0.03);
+}
 function sfxReload(dur, pitch){
   if(!AC) return; const t=AC.currentTime;
   // constant metallic noise — like magazine extraction / insertion
@@ -1907,6 +1921,7 @@ function fire(){
   if(a.cur <= 0){ showMsg('Magazine empty — press R'); return; }
   a.cur--; a.lastShot = now;
   sfxShoot(w.kind);
+  if(a.cur === 0) sfxClick(); // last round of the magazine — small click
   recoil = w.kick; recoilZ = -0.05;
   muzzleLight.intensity = (w.kind === 'rifle') ? 5.5 * 0.2 : 5.5; // M4A1: 80% dimmer flash
   muzzleFlash.t = performance.now();
