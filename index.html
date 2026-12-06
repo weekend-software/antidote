@@ -836,6 +836,46 @@ carRowS.forEach((s, i)=>{
   const pr = pathPoint(s + (i%2? 3 : -3), carLateralOffset(jitR, 1, i));
   makeCar(pr.x, pr.z, pr.h + jitR, carColors[(i+2)%carColors.length]);
 });
+// ===== DEBUG BOUNDS OVERLAY (temporary) =====
+const debugBounds = { on: location.search.includes('bounds'), group: null };
+function buildDebugBounds(){
+  if(debugBounds.group) return;
+  const g = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.1, depthWrite:false, side:THREE.DoubleSide });
+  // walls + floor per segment
+  for(let i=0;i<SEG_COUNT;i++){
+    const hh = headings[i];
+    const seg = new THREE.Group();
+    seg.position.set(segStarts[i].x, 0, segStarts[i].z);
+    seg.rotation.y = hh;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(TUNNEL_W, SEG_LEN_FULL), mat);
+    floor.rotation.x = -Math.PI/2; floor.position.set(0,0.02,-SEG_LEN/2); seg.add(floor);
+    [-1,1].forEach(side=>{
+      const wall = new THREE.Mesh(new THREE.PlaneGeometry(SEG_LEN_FULL, TUNNEL_H), mat);
+      wall.rotation.y = side>0 ? -Math.PI/2 : Math.PI/2;
+      wall.position.set(side*TUNNEL_W/2, TUNNEL_H/2, -SEG_LEN/2); seg.add(wall);
+    });
+    g.add(seg);
+  }
+  // cars
+  for(const c of carBoxes){
+    const box = new THREE.Mesh(new THREE.BoxGeometry(c.hw*2, 1.35, c.hd*2), mat);
+    box.position.set(c.x, 0.68, c.z); box.rotation.y = c.ry;
+    g.add(box);
+  }
+  // boss patrol area + spawn ring near exit (inside tunnel)
+  const exitStripe = new THREE.Mesh(new THREE.PlaneGeometry(TUNNEL_W, 12), mat);
+  const exitP = pathPoint(TUNNEL_LEN - 6, 0);
+  exitStripe.rotation.order = 'YXZ';
+  exitStripe.rotation.y = exitP.h;
+  exitStripe.rotation.x = -Math.PI/2;
+  exitStripe.position.set(exitP.x, 0.03, exitP.z); g.add(exitStripe);
+  scene.add(g);
+  debugBounds.group = g;
+  debugBounds.group.visible = true;
+}
+if(debugBounds.on) buildDebugBounds();
+
 // ===== PICKED-UP WEAPON POSITIONS =====
 const pickups = [
   { s: TUNNEL_LEN*0.25, type:'bag' },   // medical bag lies on the floor
@@ -948,7 +988,8 @@ function makeZombie(x, z, glowEyes = false){
   const legL = new THREE.Mesh(legG, zBody); legL.position.set(-(lv.w*0.8), 0.42, 0); inner.add(legL);
   legL.userData.part = 'legL';
   const legR = legL.clone(); legR.position.x = (lv.w*0.8); legR.userData.part = 'legR'; inner.add(legR);
-  g.position.set(x, 0, z);
+  const po = pushOutCars(x, z);
+  g.position.set(po.x, 0, po.z);
   const hp = 8 + Math.random()*4;
   g.userData = { torso, head, eyes: eyeMeshes, armL, armR, legL, legR, legH: lv.h, hp, maxHp: hp, dead:false, fall:0, revived:false, willRevive:false, phase: Math.random()*Math.PI*2, speed: 0.9 * (1 + Math.random() * 0.2), id: Math.random() };
   g.traverse(o=>{ if(o.isMesh) o.userData.zombie = g; });
@@ -1062,7 +1103,8 @@ function makeAgent(x, z, headType){
   const legG = new THREE.BoxGeometry(0.22, 0.85, 0.22);
   const legL = new THREE.Mesh(legG, darkMat); legL.position.set(-0.18, 0.42, 0); inner.add(legL);
   const legR = legL.clone(); legR.position.x = 0.18; inner.add(legR);
-  g.position.set(x, 0, z);
+  const po = pushOutCars(x, z);
+  g.position.set(po.x, 0, po.z);
   g.rotation.y = 0; // face tunnel forward (toward the exit, -z)
   g.userData = { agent: true, hp: 200, maxHp: 200, dmg: 0.5, headType, dead: false, colorSet: 'dark', phase: Math.random()*Math.PI*2, legL, legR, armL, armR, fireFlash: 0, hitFlash: 0 };
   scene.add(g);
@@ -2404,6 +2446,71 @@ startBtn.addEventListener('click', ()=>{
   hideOverlay();
   renderer.domElement.requestPointerLock();
 });
+// push a point out of a car's AABB (same math as collide)
+function pushOutCars(x, z){
+  for(const c of carBoxes){
+    const dx = x - c.x, dz = z - c.z;
+    const cos = Math.cos(c.ry), sin = Math.sin(c.ry);
+    const local = { x: dx*cos + dz*sin, z: -dx*sin + dz*cos };
+    const hw = c.hw + 0.42, hd = c.hd + 0.42;
+    if(Math.abs(local.x) < hw && Math.abs(local.z) < hd){
+      const overlapX = hw - Math.abs(local.x);
+      const overlapZ = hd - Math.abs(local.z);
+      if(overlapX < overlapZ){
+        const push = (local.x > 0 ? 1 : -1) * overlapX;
+        x += push * cos; z += -push * sin;
+      } else {
+        const push = (local.z > 0 ? 1 : -1) * overlapZ;
+        x += push * sin; z += push * cos;
+      }
+    }
+  }
+  return { x, z };
+}
+// which car a point overlaps (if any)
+function carBlocks(x, z){
+  for(const c of carBoxes){
+    const dx = x - c.x, dz = z - c.z;
+    const cos = Math.cos(c.ry), sin = Math.sin(c.ry);
+    const lx = dx*cos + dz*sin, lz = -dx*sin + dz*cos;
+    if(Math.abs(lx) < c.hw + 0.5 && Math.abs(lz) < c.hd + 0.5) return c;
+  }
+  return null;
+}
+// try to reach (nx,nz) from (x,z) — slip laterally around the car instead of getting stuck
+function tryAvoidCars(x, z, nx, nz){
+  const blocked = carBlocks(nx, nz);
+  if(!blocked) return { x: nx, z: nz };
+  const agentBc = pathCoords(x, z);
+  const carBc = pathCoords(blocked.x, blocked.z);
+  const side = Math.abs(agentBc.lat - carBc.lat) < 0.001
+    ? (agentBc.lat >= 0 ? 1 : -1)
+    : Math.sign(agentBc.lat - carBc.lat);
+  // primarily slip laterally away from the car (relative to tunnel center)
+  let bestC = null, bestScore = Infinity;
+  for(const delta of [0.6, 1.2, 2.0, 3.0]){
+    const clampedLat = Math.max(-(TUNNEL_W/2 - 0.8), Math.min(TUNNEL_W/2 - 0.8, agentBc.lat + side*delta));
+    const p = pathPoint(agentBc.s, clampedLat);
+    if(!p) continue;
+    if(carBlocks(p.x, p.z)) continue;
+    const score = (p.x-nx)*(p.x-nx) + (p.z-nz)*(p.z-nz);
+    if(score < bestScore){ bestScore = score; bestC = p; }
+  }
+  if(bestC) return bestC;
+  // fallback — slide alongside the car
+  const mag = Math.hypot(nx - x, nz - z);
+  if(mag >= 1e-4){
+    const ry = blocked.ry;
+    const lt = { x: Math.cos(ry), z: -Math.sin(ry) };
+    for(const s of [1, -1]){
+      const c = { x: x + lt.x*mag*s, z: z + lt.z*mag*s };
+      if(carBlocks(c.x, c.z)) continue;
+      const score = (c.x-nx)*(c.x-nx) + (c.z-nz)*(c.z-nz);
+      if(score < bestScore){ bestScore = score; bestC = c; }
+    }
+  }
+  return bestC || { x, z };
+}
 // ===== COLLISIONS =====
 function collide(px, pz){
   // stay inside the walls (project onto tunnel path and clamp)
@@ -2622,14 +2729,23 @@ function animate(){
       if(u.reloadT > 0 && best){
         const newS = Math.max(2, bc.s - 3.6 * dt);
         const p = pathPoint(newS, newLat);
-        agent.position.x = p.x; agent.position.z = p.z; moved = true; u.moving = true;
+        const avoided = tryAvoidCars(agent.position.x, agent.position.z, p.x, p.z);
+        if(Math.hypot(avoided.x - agent.position.x, avoided.z - agent.position.z) > 0.001){
+          agent.position.x = avoided.x; agent.position.z = avoided.z; moved = true; u.moving = true;
+        }
       } else if(bc.s < u.targetS - 0.15){
         const newS = Math.min(TUNNEL_LEN - 2, bc.s + 4.2 * dt);
         const p = pathPoint(newS, newLat);
-        agent.position.x = p.x; agent.position.z = p.z; moved = true; u.moving = true;
+        const avoided = tryAvoidCars(agent.position.x, agent.position.z, p.x, p.z);
+        if(Math.hypot(avoided.x - agent.position.x, avoided.z - agent.position.z) > 0.001){
+          agent.position.x = avoided.x; agent.position.z = avoided.z; moved = true; u.moving = true;
+        }
       } else if(Math.abs(newLat - bc.lat) > 0.001){
         const p = pathPoint(bc.s, newLat);
-        agent.position.x = p.x; agent.position.z = p.z; moved = true; u.moving = true;
+        const avoided = tryAvoidCars(agent.position.x, agent.position.z, p.x, p.z);
+        if(Math.hypot(avoided.x - agent.position.x, avoided.z - agent.position.z) > 0.001){
+          agent.position.x = avoided.x; agent.position.z = avoided.z; moved = true; u.moving = true;
+        }
       }
       // step animation
       if(moved){
@@ -2644,6 +2760,8 @@ function animate(){
           u.legR.rotation.x += (0 - u.legR.rotation.x) * Math.min(1, dt * 8);
         }
       }
+      const poA = pushOutCars(agent.position.x, agent.position.z);
+      agent.position.x = poA.x; agent.position.z = poA.z;
       if(u.muzzleLight && u.muzzleLight.intensity > 0) u.muzzleLight.intensity = Math.max(0, u.muzzleLight.intensity - dt * 38);
       const aimYaw = best ? Math.atan2(-(best.position.x - agent.position.x), -(best.position.z - agent.position.z)) : bc.h;
       let yawDiff = aimYaw - agent.rotation.y;
@@ -2763,6 +2881,8 @@ function animate(){
         const step = Math.sign(diff) * Math.min(Math.abs(diff), patrolSpeed * dt);
         const p = pathPoint(bc.s, lat + step);
         z.position.x = p.x; z.position.z = p.z;
+        const poB = pushOutCars(z.position.x, z.position.z);
+        z.position.x = poB.x; z.position.z = poB.z;
         z.rotation.y = p.h;
         if(u.legL) u.legL.rotation.x = Math.sin(u.phase)*0.55;
         if(u.legR) u.legR.rotation.x = -Math.sin(u.phase)*0.55;
@@ -2802,6 +2922,8 @@ function animate(){
         const clampedS = Math.max(1, Math.min(TUNNEL_LEN - 1, zc.s));
         const cp = pathPoint(clampedS, clampedLat);
         z.position.x = cp.x; z.position.z = cp.z;
+        const poZ = pushOutCars(z.position.x, z.position.z);
+        z.position.x = poZ.x; z.position.z = poZ.z;
         // step animation
         if(u.legL) u.legL.rotation.x = Math.sin(u.phase)*(oneLeg ? 0.9 : 0.55);
         if(u.legR) u.legR.rotation.x = -Math.sin(u.phase)*(oneLeg ? 0.9 : 0.55);
@@ -2851,6 +2973,8 @@ function animate(){
         } else {
           z.position.x = nx; z.position.z = nz;
         }
+        const poW = pushOutCars(z.position.x, z.position.z);
+        z.position.x = poW.x; z.position.z = poW.z;
         z.rotation.y = u.wanderDir;
         z.position.y = Math.abs(Math.sin(u.phase)) * (oneLeg ? 0.3 : 0.04);
         if(u.legL) u.legL.rotation.x = Math.sin(u.phase)*0.4;
