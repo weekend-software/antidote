@@ -105,7 +105,12 @@
   .armory-chip { text-align:left; background:rgba(24,32,22,.55); border:1px solid #2e3a28; border-radius:9px; padding:10px 12px; cursor:pointer; color:#cfe3c0; font-family:inherit; transition:border-color .15s, background .15s, box-shadow .15s; }
   .armory-chip:hover { background:rgba(44,64,36,.6); border-color:#55704a; }
   .armory-chip.active { background:rgba(60,100,40,.6); border-color:#b8f090; box-shadow:0 0 14px rgba(150,255,120,.35); }
-  .armory-chip .chip-name { display:block; font-size:13px; font-weight:700; letter-spacing:1px; color:#e8f5dd; }
+  .armory-chip { position:relative; }
+  .armory-chip.favorite { border-color:#ffd54a; box-shadow:0 0 12px rgba(255,213,74,.35); }
+  .armory-chip .favorite-star { position:absolute; top:8px; right:10px; font-size:16px; line-height:1; cursor:pointer; color:#8ba17f; opacity:.55; transition:transform .12s, color .12s, opacity .12s; }
+  .armory-chip .favorite-star:hover { opacity:1; transform:scale(1.18); }
+  .armory-chip .favorite-star.active { color:#ffd54a; opacity:1; text-shadow:0 0 8px rgba(255,213,74,.7); }
+  .armory-chip .chip-name { display:block; font-size:13px; font-weight:700; letter-spacing:1px; color:#e8f5dd; padding-right:26px; }
   #armory-main { flex:1; display:flex; flex-direction:column; min-width:0; min-height:0; }
   #armory-view { flex:0 0 60%; position:relative; overflow:hidden; background:radial-gradient(ellipse at 50% 42%, rgba(34,44,28,.5) 0%, rgba(10,14,10,0) 68%); }
   #armory-view canvas { width:100%; height:100%; display:block; cursor:grab; }
@@ -1187,6 +1192,11 @@ const weapons = [
   { name:'Desert Eagle .50 AE', key:'1', cls:'pistol', dot:'#44ff44', mag:7, dmg:3.5, rof:280, spread:0.008, reload:2.0, kick:0.14, kind:'de', auto:false, tracer:0.8, tracerSize:0.04, pitch:800, slow:0, falls:[[4,1.0],[35,0.85],[100,0.35]] }
 ];
 let unlocked = weapons.map(w=>w.cls==='pistol'); // pistol with you
+// favorite pistol (set in the Weapon Depot) replaces the default starting pistol
+const startFav = getFavorites();
+if(startFav.pistol != null && !DEV){
+  unlocked = weapons.map((w,i)=> i === startFav.pistol); // only the favorite stays unlocked
+}
 let curW = 0;
 let pendingWeaponSwitch = null; // auto-switch after pickup, waits out current reload
 // curW=0 -> DESERT EAGLE
@@ -1547,7 +1557,9 @@ if(!DEV){
     if(pk.type !== 'weapon') continue;
     const avail = weapons.map((w,i)=>i).filter(i=>weapons[i].cls==='nonpistol' && !unlocked[i]);
     if(!avail.length) continue;
-    pk.weaponIdx = avail[Math.floor(Math.random()*avail.length)];
+    pk.weaponIdx = (startFav.nonpistol != null && weapons[startFav.nonpistol] && weapons[startFav.nonpistol].cls === 'nonpistol' && !unlocked[startFav.nonpistol])
+      ? startFav.nonpistol
+      : avail[Math.floor(Math.random()*avail.length)];
     const model = buildWeaponModel(pk.weaponIdx);
     model.scale.multiplyScalar(0.8);
     pk.orb.add(model);
@@ -1633,6 +1645,14 @@ startScene.add(staticBag);
 buildGun(2);
 const startRifle = gunGroup.children[0].clone(true);
 buildGun(0);
+// favorite pistol (set in the Weapon Depot) is the starting weapon
+{
+  if(startFav.pistol != null && weapons[startFav.pistol] && weapons[startFav.pistol].cls === 'pistol'){
+    curW = startFav.pistol;
+    buildGun(startFav.pistol);
+    updateWeaponsHUD();
+  }
+}
 const startRifleWrap = new THREE.Group();
 startRifleWrap.add(startRifle);
 startRifleWrap.rotation.y = (95 + 180) * Math.PI / 180;   // rotate 180° so the muzzle faces the other way
@@ -2195,6 +2215,28 @@ let armoryDragging = false;
 let armoryLastX = 0, armoryLastY = 0;
 let armorySelected = 0;
 
+// ===== FAVORITE WEAPONS (one per class, applied at game start) =====
+function getFavorites(){
+  try{
+    const raw = JSON.parse(localStorage.getItem('antidote-favorites') || '{}');
+    const out = { pistol: null, nonpistol: null };
+    if(raw && typeof raw === 'object'){
+      const pistolOk = Number.isInteger(raw.pistol) && raw.pistol >= 0 && raw.pistol < weapons.length && weapons[raw.pistol].cls === 'pistol';
+      const nonpistolOk = Number.isInteger(raw.nonpistol) && raw.nonpistol >= 0 && raw.nonpistol < weapons.length && weapons[raw.nonpistol].cls === 'nonpistol';
+      if(pistolOk) out.pistol = raw.pistol;
+      if(nonpistolOk) out.nonpistol = raw.nonpistol;
+    }
+    return out;
+  }catch(e){ return { pistol: null, nonpistol: null }; }
+}
+function setFavorite(cls, idx){
+  const fav = getFavorites();
+  const key = cls === 'pistol' ? 'pistol' : 'nonpistol';
+  fav[key] = (idx == null) ? null : idx;
+  try{ localStorage.setItem('antidote-favorites', JSON.stringify(fav)); }catch(e){}
+  return fav;
+}
+
 function disposeModel(g){
   g.traverse(o=>{
     if(o.isMesh){
@@ -2295,8 +2337,19 @@ function refreshArmoryChips(){
     for(const i of group){
       const w = weapons[i];
       const chip = document.createElement('button');
-      chip.className = 'armory-chip' + (i === armorySelected ? ' active' : '');
+      const fav = getFavorites()[w.cls === 'pistol' ? 'pistol' : 'nonpistol'] === i;
+      chip.className = 'armory-chip' + (i === armorySelected ? ' active' : '') + (fav ? ' favorite' : '');
       chip.innerHTML = '<span class="chip-name">' + w.name + '</span>';
+      const star = document.createElement('span');
+      star.className = 'favorite-star' + (fav ? ' active' : '');
+      star.textContent = fav ? '★' : '☆';
+      star.title = fav ? 'Unmark as favorite' : 'Make favorite';
+      star.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        setFavorite(w.cls, fav ? null : i);
+        refreshArmoryChips();
+      });
+      chip.appendChild(star);
       chip.addEventListener('click', ()=>selectArmoryWeapon(i));
       rail.appendChild(chip);
     }
