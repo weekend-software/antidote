@@ -1463,8 +1463,8 @@ function buildWeaponModel(idx){
     box(0.075, 0.057, -0.018, 0.105, 0.075, 0.018, sightMat);
     // small front sight at the end of the barrel cover
     box(0.545, 0.045, -0.0084, 0.5705, 0.068, 0.0084, sightMat);
-    // white phosphor dot on the rear face of the front sight
-    box(0.5375, 0.058, -0.0048, 0.545, 0.064, 0.0048, new THREE.MeshBasicMaterial({ color:0xe0ffff }));
+    // white phosphor dot on the rear face of the front sight (same proportions as Benelli)
+    box(0.543, 0.0585, -0.0035, 0.545, 0.066, 0.0035, new THREE.MeshBasicMaterial({ color:0xf0f8ec }));
     // charging handle on the right side
     box(0.09, 0.0, 0.030, 0.12, 0.015, 0.0456, steel);
     gun.rotation.y = Math.PI/2;   // +x (forward) -> -z (camera forward)
