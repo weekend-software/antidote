@@ -1045,7 +1045,7 @@ function makeBigZombie(x, z){
   const g = makeZombie(x, z, true);
   g.scale.set(1.5, 1.5, 1.5);
   g.userData.boss = true; g.userData.alerted = false;
-  const bossHp = 22 * 5 * (0.8 + Math.random()*0.4); // +400% health
+  const bossHp = 500 * (0.8 + Math.random()*0.4);
   g.userData.hp = bossHp; g.userData.maxHp = bossHp; g.userData.speed = 1.05;
   return g;
 }
