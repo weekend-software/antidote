@@ -2093,6 +2093,14 @@ function spawnSparks(point){
     scene.add(p);
   }
 }
+// slam shockwave ring
+const shockwaves = [];
+function spawnShockwave(x, z){
+  const m = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.9, 40), new THREE.MeshBasicMaterial({ color:0x3ee06a, transparent:true, opacity:0.85, side:THREE.DoubleSide }));
+  m.rotation.x = -Math.PI/2; m.position.set(x, 0.05, z);
+  scene.add(m);
+  shockwaves.push({ mesh:m, t:0 });
+}
 // shell casings
 const casings = [];
 function spawnCasing(kind, originOverride, rightOverride, dirOverride){
@@ -2935,6 +2943,118 @@ function animate(){
         spawnBlood(sp, 3, 0x3ee06a);
       }
     }
+    // ---- boss special attacks — random pick from available attacks, no more often than every 5 s
+    if(u.boss && !u.dead){
+      if(u.attackPhase === undefined) u.attackPhase = 'idle';
+      if(u.atkCd === undefined) u.atkCd = 2;
+      if(u.attackPhase === 'idle'){
+        u.atkCd -= dt;
+        if(u.atkCd <= 0){
+          const cand = [];
+          if(nearestDist <= 10) cand.push('cone'); // green breath — max 10 m
+          if(nearestDist <= 8) cand.push('slam');  // floor slam — max 8 m
+          if(cand.length){
+            u.attackPick = cand[Math.floor(Math.random()*cand.length)];
+            u.attackPhase = 'windup';
+            u.attackT = 2.0;
+            z.rotation.y = Math.atan2(nearestX - z.position.x, nearestZ - z.position.z);
+            if(u.attackPick === 'slam'){
+              if(u.armL) u.armL.rotation.x = -2.1;
+              if(u.armR) u.armR.rotation.x = -2.1;
+            }
+          } else {
+            u.atkCd = 0.5; // nothing available — check again soon
+          }
+        }
+      } else {
+        // windup / resolve — boss is frozen, shakes while charging
+        u.attackT -= dt;
+        const nowMs2 = performance.now();
+        z.rotation.z = Math.sin(nowMs2 * 0.038) * 0.07;
+        if(u.attackPick === 'slam'){
+          if(u.armL) u.armL.rotation.x = -2.1;
+          if(u.armR) u.armR.rotation.x = -2.1;
+        } else if(u.head){
+          u.head.rotation.x = Math.sin(nowMs2 * 0.05) * 0.2;
+        }
+        z.position.y = 0;
+        if(u.attackT <= 0){
+          const rand25 = () => 0.20 + Math.random() * 0.05; // 20–25% of max health
+          if(u.attackPick === 'cone'){
+            // green-breath cone — boss head to target, 0.3 m start → 3 m end, max 12 m
+            const ax = nearestX - z.position.x, az = nearestZ - z.position.z;
+            const axisDist = Math.hypot(ax, az);
+            const aim = Math.atan2(ax, az);
+            const dx = Math.sin(aim), dz = Math.cos(aim);
+            for(let i=0;i<26;i++){
+              const t = Math.random();
+              const d = 0.3 + t * (Math.min(axisDist, 12) - 0.3);
+              const rMax = 0.3 + (d / 12) * 2.7;
+              const ang = Math.random() * Math.PI * 2;
+              const rr = Math.random() * rMax;
+              const px = z.position.x + dx * d + Math.cos(ang) * rr;
+              const pz = z.position.z + dz * d + Math.sin(ang) * rr;
+              const py = 1.4 + Math.random() * 0.6;
+              spawnBlood(new THREE.Vector3(px, py, pz), 1, 0x3ee06a);
+            }
+            const coneHit = (wx, wz) => {
+              const rx = wx - z.position.x, rz = wz - z.position.z;
+              const along = rx * dx + rz * dz;
+              if(along <= 0 || along > 12) return false;
+              const perp = Math.hypot(rx - along * dx, rz - along * dz);
+              const rMax = 0.3 + (along / 12) * 2.7;
+              return perp < rMax;
+            };
+            if(coneHit(player.x, player.z)){
+              const d = Math.round(100 * rand25());
+              health -= d;
+              showMsg('Green breath!');
+              if(health <= 0){ health = 0; gameOverScreen(false); }
+            }
+            for(const ag of agents){
+              const au = ag.userData;
+              if(au.dead) continue;
+              if(coneHit(ag.position.x, ag.position.z)){
+                const d = Math.round(au.maxHp * rand25());
+                au.hp -= d; au.hitFlash = 1.0; showMsg('Agent attacked by boss!');
+                if(au.hp <= 0){ au.hp = 0; au.dead = true; showMsg('Agent down!'); }
+              }
+            }
+            sfxZombieGroan();
+          } else if(u.attackPick === 'slam'){
+            // arms slam the floor — radial 8 m splash, 20–25% max health
+            const R = 8;
+            const pDist = Math.hypot(player.x - z.position.x, player.z - z.position.z);
+            if(pDist <= R){
+              const d = Math.round(100 * rand25());
+              health -= d;
+              showMsg('Boss slam!');
+              if(health <= 0){ health = 0; gameOverScreen(false); }
+            }
+            for(const ag of agents){
+              const au = ag.userData;
+              if(au.dead) continue;
+              if(Math.hypot(ag.position.x - z.position.x, ag.position.z - z.position.z) <= R){
+                const d = Math.round(au.maxHp * rand25());
+                au.hp -= d; au.hitFlash = 1.0; showMsg('Agent attacked by boss!');
+                if(au.hp <= 0){ au.hp = 0; au.dead = true; showMsg('Agent down!'); }
+              }
+            }
+            spawnShockwave(z.position.x, z.position.z);
+            sfxWall();
+          }
+          // reset pose
+          if(u.armL) u.armL.rotation.x = 0.35;
+          if(u.armR) u.armR.rotation.x = 0.35;
+          if(u.head) u.head.rotation.x = 0;
+          z.rotation.z = 0;
+          u.attackPhase = 'idle';
+          u.attackPick = null;
+          u.atkCd = 5;
+        }
+        continue;
+      }
+    }
     // boss patrol / chase logic
     if(u.boss && !u.alerted && nearestDist < 52) u.alerted = true; // sees an opponent — hunt
     if(u.boss && !u.alerted){
@@ -3111,6 +3231,16 @@ function animate(){
     b.mesh.position.addScaledVector(b.vel, dt);
     if(b.mesh.position.y < 0.02){ b.mesh.position.y = 0.02; b.vel.set(0,0,0); }
     if(b.life <= 0){ scene.remove(b.mesh); bloods.splice(i,1); }
+  }
+  // ---- shockwave rings
+  for(let i=shockwaves.length-1; i>=0; i--){
+    const sw = shockwaves[i];
+    sw.t += dt;
+    const k = sw.t / 0.55;
+    if(k >= 1){ scene.remove(sw.mesh); shockwaves.splice(i,1); continue; }
+    const s = 1 + k * 14;
+    sw.mesh.scale.set(s, s, 1);
+    sw.mesh.material.opacity = 0.85 * (1 - k);
   }
   // ---- radial reload indicator
   const ringEl = document.getElementById('reload-ring');
