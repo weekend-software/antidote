@@ -1,0 +1,761 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "convert_weapons_to_gltf.py"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "glock18",
+      "children": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "rotation": [
+        0.0,
+        0.7071067811865476,
+        0.0,
+        0.7071067811865476
+      ]
+    },
+    {
+      "name": "slide",
+      "translation": [
+        0.0,
+        0.014,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 0,
+      "material": 0
+    },
+    {
+      "name": "barrel_chamber",
+      "translation": [
+        0.022,
+        0.017,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 1,
+      "material": 1
+    },
+    {
+      "name": "fire_selector",
+      "translation": [
+        -0.078,
+        0.014,
+        -0.014
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -0.12467473338522769,
+        0.992197667229329
+      ],
+      "mesh": 2,
+      "material": 2
+    },
+    {
+      "name": "front_sight",
+      "translation": [
+        0.084,
+        0.028,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 3,
+      "material": 3
+    },
+    {
+      "name": "rear_sight",
+      "translation": [
+        -0.082,
+        0.028,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 4,
+      "material": 4
+    },
+    {
+      "name": "frame",
+      "translation": [
+        0.002,
+        -0.004,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 5,
+      "material": 5
+    },
+    {
+      "name": "grip",
+      "translation": [
+        -0.056,
+        -0.056,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -0.1395431146442365,
+        0.9902159962126371
+      ],
+      "mesh": 6,
+      "material": 6
+    },
+    {
+      "name": "trigger_guard_and_mag_base",
+      "translation": [
+        -0.014,
+        -0.026,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mesh": 7,
+      "material": 7
+    }
+  ],
+  "meshes": [
+    {
+      "name": "part_0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1
+          },
+          "indices": 2,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "part_1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 3,
+            "NORMAL": 4
+          },
+          "indices": 5,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "name": "part_2",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 6,
+            "NORMAL": 7
+          },
+          "indices": 8,
+          "material": 2
+        }
+      ]
+    },
+    {
+      "name": "part_3",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 9,
+            "NORMAL": 10
+          },
+          "indices": 11,
+          "material": 3
+        }
+      ]
+    },
+    {
+      "name": "part_4",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 12,
+            "NORMAL": 13
+          },
+          "indices": 14,
+          "material": 4
+        }
+      ]
+    },
+    {
+      "name": "part_5",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 15,
+            "NORMAL": 16
+          },
+          "indices": 17,
+          "material": 5
+        }
+      ]
+    },
+    {
+      "name": "part_6",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 18,
+            "NORMAL": 19
+          },
+          "indices": 20,
+          "material": 6
+        }
+      ]
+    },
+    {
+      "name": "part_7",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 21,
+            "NORMAL": 22
+          },
+          "indices": 23,
+          "material": 7
+        }
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "name": "slide",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.1411764705882353,
+          0.14901960784313725,
+          0.1607843137254902,
+          1.0
+        ],
+        "metallicFactor": 0.15,
+        "roughnessFactor": 0.85
+      },
+      "doubleSided": true
+    },
+    {
+      "name": "barrel_chamber",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.22745098039215686,
+          0.23921568627450981,
+          0.25882352941176473,
+          1.0
+        ],
+        "metallicFactor": 0.15,
+        "roughnessFactor": 0.85
+      },
+      "doubleSided": true
+    },
+    {
+      "name": "fire_selector",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.0784313725490196,
+          0.08235294117647059,
+          0.09019607843137255,
+          1.0
+        ],
+        "metallicFactor": 0.15,
+        "roughnessFactor": 0.85
+      },
+      "doubleSided": true
+    },
+    {
+      "name": "front_sight",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.09411764705882353,
+          0.09803921568627451,
+          0.10588235294117647,
+          1.0
+        ],
+        "metallicFactor": 0.15,
+        "roughnessFactor": 0.85
+      },
+      "doubleSided": true
+    },
+    {
+      "name": "rear_sight",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.09411764705882353,
+          0.09803921568627451,
+          0.10588235294117647,
+          1.0
+        ],
+        "metallicFactor": 0.15,
+        "roughnessFactor": 0.85
+      },
+      "doubleSided": true
+    },
+    {
+      "name": "frame",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.09411764705882353,
+          0.09803921568627451,
+          0.10588235294117647,
+          1.0
+        ],
+        "metallicFactor": 0.15,
+        "roughnessFactor": 0.85
+      },
+      "doubleSided": true
+    },
+    {
+      "name": "grip",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.10980392156862745,
+          0.11372549019607843,
+          0.12549019607843137,
+          1.0
+        ],
+        "metallicFactor": 0.15,
+        "roughnessFactor": 0.85
+      },
+      "doubleSided": true
+    },
+    {
+      "name": "trigger_guard_and_mag_base",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.08235294117647059,
+          0.08627450980392157,
+          0.09411764705882353,
+          1.0
+        ],
+        "metallicFactor": 0.15,
+        "roughnessFactor": 0.85
+      },
+      "doubleSided": true
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3",
+      "min": [
+        -0.093,
+        -0.011,
+        -0.0125
+      ],
+      "max": [
+        0.093,
+        0.011,
+        0.0125
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5125,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3",
+      "min": [
+        -0.073,
+        -0.008,
+        -0.009
+      ],
+      "max": [
+        0.073,
+        0.008,
+        0.009
+      ]
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5125,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3",
+      "min": [
+        -0.008,
+        -0.006,
+        -0.002
+      ],
+      "max": [
+        0.008,
+        0.006,
+        0.002
+      ]
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5125,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3",
+      "min": [
+        -0.004,
+        -0.003,
+        -0.002
+      ],
+      "max": [
+        0.004,
+        0.003,
+        0.002
+      ]
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5125,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3",
+      "min": [
+        -0.005,
+        -0.003,
+        -0.007
+      ],
+      "max": [
+        0.005,
+        0.003,
+        0.007
+      ]
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5125,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3",
+      "min": [
+        -0.09,
+        -0.007,
+        -0.012
+      ],
+      "max": [
+        0.09,
+        0.007,
+        0.012
+      ]
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5125,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 18,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3",
+      "min": [
+        -0.024,
+        -0.049,
+        -0.0125
+      ],
+      "max": [
+        0.024,
+        0.049,
+        0.0125
+      ]
+    },
+    {
+      "bufferView": 19,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 20,
+      "componentType": 5125,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 21,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3",
+      "min": [
+        -0.029,
+        -0.015,
+        -0.007
+      ],
+      "max": [
+        0.029,
+        0.015,
+        0.007
+      ]
+    },
+    {
+      "bufferView": 22,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 23,
+      "componentType": 5125,
+      "count": 36,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 288,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 576,
+      "byteLength": 144,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 720,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1008,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1296,
+      "byteLength": 144,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1440,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1728,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2016,
+      "byteLength": 144,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2160,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2448,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2736,
+      "byteLength": 144,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2880,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 3168,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 3456,
+      "byteLength": 144,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 3600,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 3888,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 4176,
+      "byteLength": 144,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 4320,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 4608,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 4896,
+      "byteLength": 144,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 5040,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 5328,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 5616,
+      "byteLength": 144,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 5760,
+      "uri": "data:application/octet-stream;base64,yXa+vVg5NLzNzEy8yXa+PVg5NLzNzEy8yXa+PVg5NDzNzEy8yXa+vVg5NDzNzEy8yXa+vVg5NLzNzEw8yXa+PVg5NLzNzEw8yXa+PVg5NDzNzEw8yXa+vVg5NDzNzEw8yXa+vVg5NLzNzEy8yXa+vVg5NLzNzEw8yXa+vVg5NDzNzEw8yXa+vVg5NDzNzEy8yXa+PVg5NLzNzEy8yXa+PVg5NLzNzEw8yXa+PVg5NDzNzEw8yXa+PVg5NDzNzEy8yXa+vVg5NLzNzEy8yXa+PVg5NLzNzEy8yXa+PVg5NLzNzEw8yXa+vVg5NLzNzEw8yXa+vVg5NDzNzEy8yXa+PVg5NDzNzEy8yXa+PVg5NDzNzEw8yXa+vVg5NDzNzEw8AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAEAAAACAAAAAAAAAAIAAAADAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAACAAAAAkAAAAKAAAACAAAAAoAAAALAAAADAAAAA0AAAAOAAAADAAAAA4AAAAPAAAAEAAAABEAAAASAAAAEAAAABIAAAATAAAAFAAAABUAAAAWAAAAFAAAABYAAAAXAAAABoGVvW8SA7y8dBO8BoGVPW8SA7y8dBO8BoGVPW8SAzy8dBO8BoGVvW8SAzy8dBO8BoGVvW8SA7y8dBM8BoGVPW8SA7y8dBM8BoGVPW8SAzy8dBM8BoGVvW8SAzy8dBM8BoGVvW8SA7y8dBO8BoGVvW8SA7y8dBM8BoGVvW8SAzy8dBM8BoGVvW8SAzy8dBO8BoGVPW8SA7y8dBO8BoGVPW8SA7y8dBM8BoGVPW8SAzy8dBM8BoGVPW8SAzy8dBO8BoGVvW8SA7y8dBO8BoGVPW8SA7y8dBO8BoGVPW8SA7y8dBM8BoGVvW8SA7y8dBM8BoGVvW8SAzy8dBO8BoGVPW8SAzy8dBO8BoGVPW8SAzy8dBM8BoGVvW8SAzy8dBM8AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAEAAAACAAAAAAAAAAIAAAADAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAACAAAAAkAAAAKAAAACAAAAAoAAAALAAAADAAAAA0AAAAOAAAADAAAAA4AAAAPAAAAEAAAABEAAAASAAAAEAAAABIAAAATAAAAFAAAABUAAAAWAAAAFAAAABYAAAAXAAAAbxIDvKabxLtvEgO7bxIDPKabxLtvEgO7bxIDPKabxDtvEgO7bxIDvKabxDtvEgO7bxIDvKabxLtvEgM7bxIDPKabxLtvEgM7bxIDPKabxDtvEgM7bxIDvKabxDtvEgM7bxIDvKabxLtvEgO7bxIDvKabxLtvEgM7bxIDvKabxDtvEgM7bxIDvKabxDtvEgO7bxIDPKabxLtvEgO7bxIDPKabxLtvEgM7bxIDPKabxDtvEgM7bxIDPKabxDtvEgO7bxIDvKabxLtvEgO7bxIDPKabxLtvEgO7bxIDPKabxLtvEgM7bxIDvKabxLtvEgM7bxIDvKabxDtvEgO7bxIDPKabxDtvEgO7bxIDPKabxDtvEgM7bxIDvKabxDtvEgM7AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAEAAAACAAAAAAAAAAIAAAADAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAACAAAAAkAAAAKAAAACAAAAAoAAAALAAAADAAAAA0AAAAOAAAADAAAAA4AAAAPAAAAEAAAABEAAAASAAAAEAAAABIAAAATAAAAFAAAABUAAAAWAAAAFAAAABYAAAAXAAAAbxKDu6abRLtvEgO7bxKDO6abRLtvEgO7bxKDO6abRDtvEgO7bxKDu6abRDtvEgO7bxKDu6abRLtvEgM7bxKDO6abRLtvEgM7bxKDO6abRDtvEgM7bxKDu6abRDtvEgM7bxKDu6abRLtvEgO7bxKDu6abRLtvEgM7bxKDu6abRDtvEgM7bxKDu6abRDtvEgO7bxKDO6abRLtvEgO7bxKDO6abRLtvEgM7bxKDO6abRDtvEgM7bxKDO6abRDtvEgO7bxKDu6abRLtvEgO7bxKDO6abRLtvEgO7bxKDO6abRLtvEgM7bxKDu6abRLtvEgM7bxKDu6abRDtvEgO7bxKDO6abRDtvEgO7bxKDO6abRDtvEgM7bxKDu6abRDtvEgM7AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAEAAAACAAAAAAAAAAIAAAADAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAACAAAAAkAAAAKAAAACAAAAAoAAAALAAAADAAAAA0AAAAOAAAADAAAAA4AAAAPAAAAEAAAABEAAAASAAAAEAAAABIAAAATAAAAFAAAABUAAAAWAAAAFAAAABYAAAAXAAAACteju6abRLtCYOW7CtejO6abRLtCYOW7CtejO6abRDtCYOW7Cteju6abRDtCYOW7Cteju6abRLtCYOU7CtejO6abRLtCYOU7CtejO6abRDtCYOU7Cteju6abRDtCYOU7Cteju6abRLtCYOW7Cteju6abRLtCYOU7Cteju6abRDtCYOU7Cteju6abRDtCYOW7CtejO6abRLtCYOW7CtejO6abRLtCYOU7CtejO6abRDtCYOU7CtejO6abRDtCYOW7Cteju6abRLtCYOW7CtejO6abRLtCYOW7CtejO6abRLtCYOU7Cteju6abRLtCYOU7Cteju6abRDtCYOW7CtejO6abRDtCYOW7CtejO6abRDtCYOU7Cteju6abRDtCYOU7AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAEAAAACAAAAAAAAAAIAAAADAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAACAAAAAkAAAAKAAAACAAAAAoAAAALAAAADAAAAA0AAAAOAAAADAAAAA4AAAAPAAAAEAAAABEAAAASAAAAEAAAABIAAAATAAAAFAAAABUAAAAWAAAAFAAAABYAAAAXAAAA7FG4vUJg5bumm0S87FG4PUJg5bumm0S87FG4PUJg5Tumm0S87FG4vUJg5Tumm0S87FG4vUJg5bumm0Q87FG4PUJg5bumm0Q87FG4PUJg5Tumm0Q87FG4vUJg5Tumm0Q87FG4vUJg5bumm0S87FG4vUJg5bumm0Q87FG4vUJg5Tumm0Q87FG4vUJg5Tumm0S87FG4PUJg5bumm0S87FG4PUJg5bumm0Q87FG4PUJg5Tumm0Q87FG4PUJg5Tumm0S87FG4vUJg5bumm0S87FG4PUJg5bumm0S87FG4PUJg5bumm0Q87FG4vUJg5bumm0Q87FG4vUJg5Tumm0S87FG4PUJg5Tumm0S87FG4PUJg5Tumm0Q87FG4vUJg5Tumm0Q8AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAEAAAACAAAAAAAAAAIAAAADAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAACAAAAAkAAAAKAAAACAAAAAoAAAALAAAADAAAAA0AAAAOAAAADAAAAA4AAAAPAAAAEAAAABEAAAASAAAAEAAAABIAAAATAAAAFAAAABUAAAAWAAAAFAAAABYAAAAXAAAAppvEvDm0SL3NzEy8ppvEPDm0SL3NzEy8ppvEPDm0SD3NzEy8ppvEvDm0SD3NzEy8ppvEvDm0SL3NzEw8ppvEPDm0SL3NzEw8ppvEPDm0SD3NzEw8ppvEvDm0SD3NzEw8ppvEvDm0SL3NzEy8ppvEvDm0SL3NzEw8ppvEvDm0SD3NzEw8ppvEvDm0SD3NzEy8ppvEPDm0SL3NzEy8ppvEPDm0SL3NzEw8ppvEPDm0SD3NzEw8ppvEPDm0SD3NzEy8ppvEvDm0SL3NzEy8ppvEPDm0SL3NzEy8ppvEPDm0SL3NzEw8ppvEvDm0SL3NzEw8ppvEvDm0SD3NzEy8ppvEPDm0SD3NzEy8ppvEPDm0SD3NzEw8ppvEvDm0SD3NzEw8AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAEAAAACAAAAAAAAAAIAAAADAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAACAAAAAkAAAAKAAAACAAAAAoAAAALAAAADAAAAA0AAAAOAAAADAAAAA4AAAAPAAAAEAAAABEAAAASAAAAEAAAABIAAAATAAAAFAAAABUAAAAWAAAAFAAAABYAAAAXAAAAaJHtvI/CdbxCYOW7aJHtPI/CdbxCYOW7aJHtPI/CdTxCYOW7aJHtvI/CdTxCYOW7aJHtvI/CdbxCYOU7aJHtPI/CdbxCYOU7aJHtPI/CdTxCYOU7aJHtvI/CdTxCYOU7aJHtvI/CdbxCYOW7aJHtvI/CdbxCYOU7aJHtvI/CdTxCYOU7aJHtvI/CdTxCYOW7aJHtPI/CdbxCYOW7aJHtPI/CdbxCYOU7aJHtPI/CdTxCYOU7aJHtPI/CdTxCYOW7aJHtvI/CdbxCYOW7aJHtPI/CdbxCYOW7aJHtPI/CdbxCYOU7aJHtvI/CdbxCYOU7aJHtvI/CdTxCYOW7aJHtPI/CdTxCYOW7aJHtPI/CdTxCYOU7aJHtvI/CdTxCYOU7AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAEAAAACAAAAAAAAAAIAAAADAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAACAAAAAkAAAAKAAAACAAAAAoAAAALAAAADAAAAA0AAAAOAAAADAAAAA4AAAAPAAAAEAAAABEAAAASAAAAEAAAABIAAAATAAAAFAAAABUAAAAWAAAAFAAAABYAAAAXAAAA"
+    }
+  ]
+}
